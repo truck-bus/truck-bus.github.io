@@ -31,7 +31,7 @@ for(const id of Object.keys(albums))assert(used.has(id),'Missing album '+id);
 for(const page of pages){
  const links=new Set();linkMap.set(page,links);
  for(const [,ref] of read(page).matchAll(/(?:src|href)="([^"]+)"/g)) {
-   if(/^(?:https?:|tel:|mailto:|\/)/.test(ref))continue;
+   if(/^(?:https?:|tel:|mailto:|viber:|\/)/.test(ref))continue;
    const url=new URL(ref,'https://truck-bus.github.io/'+page);
    assert(url.origin==='https://truck-bus.github.io','Outside project root: '+ref);
    const name=decodeURIComponent(url.pathname.slice(1))||'index.html';

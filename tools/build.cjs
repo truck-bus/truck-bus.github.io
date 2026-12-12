@@ -8,6 +8,10 @@ const root = 'https://truck-bus.github.io/';
 const phone = '<a class="phone" href="tel:+380638363863">+38 (063) 836 38 63</a>';
 const email = '<a href="mailto:truck1bus@ukr.net">truck1bus@ukr.net</a>';
 const hours = 'Пн–Пт 09:00–20:00, Сб 09:00–18:00';
+// Месенджери. Номер і посилання змінюються тільки тут.
+const messengerPhone = '+380638363863';
+const messengers = [['viber','Viber','viber://chat?number='+encodeURIComponent(messengerPhone)],['telegram','Telegram','https://t.me/'+messengerPhone]];
+const chat = (cls='') => `<div class="messengers ${cls}">${messengers.map(([id,label,href])=>`<a class="msg-link msg-${id}" href="${href}" target="_blank" rel="noopener" aria-label="Написати в ${label}">${icon(id)}<span>${label}</span></a>`).join('')}</div>`;
 const icons = {
   phone:'<path d="M8 3H5.5A2.5 2.5 0 0 0 3 5.7 17.1 17.1 0 0 0 18.3 21a2.5 2.5 0 0 0 2.7-2.5V16l-5.3-2.3-1.7 2a12.8 12.8 0 0 1-5.7-5.6L10.4 8Z"/>',
   next:'<path d="m9 5 7 7-7 7"/>',prev:'<path d="m15 5-7 7 7 7"/>',
@@ -16,6 +20,9 @@ const icons = {
   compare:'<path d="M12 3v18M7 8l-4 4 4 4m10-8 4 4-4 4"/>',
   menu:'<path d="M3 7h18M3 16h18"/>',close:'<path d="m5 5 14 14M5 19 19 5"/>',
   place:'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+  viber:'<path d="M12 3c4.9 0 8 2.6 8 7.4 0 4.7-3.1 7.3-8 7.3-.8 0-1.5 0-2.2-.2L6 20v-3.3c-1.3-1.2-2-3-2-5.3C4 5.6 7.1 3 12 3Z"/><path d="M9.4 8.2c.3-.3.8-.3 1 .1l.6 1c.2.3.1.7-.2.9l-.4.3c.4.9 1.1 1.7 2.1 2.2l.3-.4c.2-.3.6-.4.9-.2l1 .6c.4.2.4.7.1 1-.6.7-1.5.9-2.4.5-1.6-.7-2.9-2-3.6-3.6-.3-.9-.1-1.8.6-2.4Z"/>',
+  telegram:'<path d="m21 4-3 16-6-5-3 3v-4l9-8-11 6-4-2Z"/>',
+  chat:'<path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4A8 8 0 1 1 20 12Z"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   mail:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>'
 };
@@ -47,9 +54,9 @@ const inquire = (topic, text='Уточнити вартість', style='btn') =
 const header = page => `<a class="skip" href="#main">До змісту</a>
 <header><div class="wrap bar">${logo}<nav id="nav" aria-label="Головне меню">${links(page)}<a class="btn mobile-only" href="contacts.html#request">Залишити запит</a></nav>
 <div class="call"><a class="phone" href="tel:+380638363863" aria-label="Зателефонувати +38 (063) 836 38 63">${icon('phone')}<span>+38 (063) 836 38 63</span></a><a class="btn head-cta" href="contacts.html#request">Залишити запит</a><button id="menu" aria-label="Відкрити меню" aria-controls="nav" aria-expanded="false">${icon('menu')}${icon('close')}</button></div></div></header>`;
-const footer = `<footer><div class="wrap foot"><div>${logo}<p>Комерційні автомобілі<br>Черкаси, Україна</p></div><nav aria-label="Розділи">${links('')}</nav><div class="foot-contacts">${phone}${email}<a href="contacts.html">бульв. Шевченка, 242/1, офіс 704 Б</a><span class="foot-hours">${hours}</span></div></div>
+const footer = `<footer><div class="wrap foot"><div>${logo}<p>Комерційні автомобілі<br>Черкаси, Україна</p></div><nav aria-label="Розділи">${links('')}</nav><div class="foot-contacts">${phone}${email}<a href="contacts.html">бульв. Шевченка, 242/1, офіс 704 Б</a><span class="foot-hours">${hours}</span>${chat('foot-messengers')}</div></div>
 <div class="wrap legal"><span>© ${new Date().getFullYear()} Трак-Бас</span><a href="partners.html">Співпраця</a><a href="#main">Нагору ↑</a></div></footer>
-<a class="call-float" href="tel:+380638363863" aria-label="Зателефонувати +38 (063) 836 38 63">${icon('phone')}<span>Зателефонувати</span></a>
+<div class="call-dock"><a class="call-float" href="tel:+380638363863" aria-label="Зателефонувати +38 (063) 836 38 63">${icon('phone')}<span>Зателефонувати</span></a>${chat('dock-messengers')}</div>
 <script src="app.js" defer></script>`;
 const lead = (title,copy) => `<div class="wrap intro"><h1>${title}</h1><p>${copy}</p></div>`;
 const facts = v => `<dl class="facts">${v.facts.map(([val,key])=>`<div><dt>${key}</dt><dd>${val}</dd></div>`).join('')}</dl>`;
@@ -157,12 +164,12 @@ page('about','Про компанію Трак-Бас | Черкаси','Авт�
 <div class="wrap about-film">${[[6,0,"Каркас"],[6,1,"Монтаж кузова"],[57,0,"Готовий фургон"]].map(([id,n,l])=>`<figure>${photo(id,n)}<figcaption>${l}</figcaption></figure>`).join("")}</div>`+picks([66,65,62])+element('Поговорімо про ваш автомобіль','Зв’яжіться з менеджером, щоб узгодити комплектацію чи ремонт.','Консультація','Залишити запит'));
 makePages({page,lead,element,inquire,icon});
 page('contacts','Контакти Трак-Бас | Черкаси','Телефон, електронна пошта й адреса офісу Трак-Бас. Звернення щодо вартості та комплектації автомобіля.',
-`<section class="wrap section contact-layout"><div class="contact-copy"><p class="kicker">Трак-Бас · Черкаси</p><h1>Контакти</h1><p>Зателефонуйте або підготуйте лист, щоб уточнити комплектацію, наявність і вартість.</p><div class="coordinates"><div>${icon('phone')}${phone}</div><div>${icon('mail')}${email}</div><div>${icon('place')}<div>м. Черкаси, бульв. Шевченка, 242/1<br>офіс 704 Б<br><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Черкаси+бульвар+Шевченка+242%2F1" target="_blank" rel="noopener">Показати на карті</a></div></div><div>${icon('clock')}<div>Пн–Пт 09:00–20:00<br>Сб 09:00–18:00</div></div></div><p class="note">Перед поїздкою до офісу узгодьте час зустрічі телефоном.</p></div>
+`<section class="wrap section contact-layout"><div class="contact-copy"><p class="kicker">Трак-Бас · Черкаси</p><h1>Контакти</h1><p>Зателефонуйте або підготуйте лист, щоб уточнити комплектацію, наявність і вартість.</p><div class="coordinates"><div>${icon('phone')}${phone}</div><div>${icon('mail')}${email}</div><div>${icon('place')}<div>м. Черкаси, бульв. Шевченка, 242/1<br>офіс 704 Б<br><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Черкаси+бульвар+Шевченка+242%2F1" target="_blank" rel="noopener">Показати на карті</a></div></div><div>${icon('clock')}<div>Пн–Пт 09:00–20:00<br>Сб 09:00–18:00</div></div><div>${icon('chat')}<div><span class="note">Месенджери</span>${chat('contact-messengers')}</div></div></div><p class="note">Перед поїздкою до офісу узгодьте час зустрічі телефоном.</p></div>
 <form id="request" action="mailto:truck1bus@ukr.net" method="post" enctype="text/plain"><h2>Ваш <em>запит</em></h2><div class="fields"><label>Ім’я<input name="name" autocomplete="name" required maxlength="90" placeholder="Ваше ім’я"></label><label>Телефон<input name="phone" type="tel" autocomplete="tel" required maxlength="24" placeholder="+380"></label></div>
 <label>Тема<input name="subject" required maxlength="200" value="Підбір автомобіля" list="topics"></label>
 <datalist id="topics"><option>Підбір автомобіля</option><option>Виготовлення кузова</option><option>Ремонт автобуса</option><option>Переобладнання</option><option>Співпраця</option></datalist>
 <label>Подробиці<textarea name="message" rows="3" maxlength="900" placeholder="Що плануєте перевозити або які роботи потрібні?"></textarea></label>
-<div class="actions"><button class="btn" type="submit">Підготувати лист</button><button class="link" id="copy" type="button">Скопіювати запит</button></div><p class="note" role="status" id="form-status">Лист відкриється у вашій пошті. Надішліть його, щоб менеджер отримав запит.</p><p class="note privacy">Ім’я та телефон використовуємо лише для відповіді на ваш запит і не передаємо стороннім.</p></form></section>`);
+<div class="actions"><button class="btn" type="submit">Підготувати лист</button><button class="link" id="copy" type="button">Скопіювати запит</button></div><p class="note" role="status" id="form-status">Лист відкриється у вашій пошті. Надішліть його, щоб менеджер отримав запит.</p><p class="note privacy">Ім’я та телефон використовуємо лише для відповіді на ваш запит і не передаємо стороннім.</p><div class="form-messengers"><span>Зручніше написати?</span>${chat()}</div></form></section>`);
 page('404','Сторінку не знайдено | Трак-Бас','Повернутися до каталогу автомобілів.',`<div class="wrap section empty lost"><img src="media/nmr-side.webp" alt=""><p class="kicker">404</p><h1>Сторінку не знайдено</h1><a class="btn" href="catalog.html">Відкрити каталог</a></div>`);
 fs.writeFileSync(dir+'/.nojekyll','');
 // Проєкт № 48 об’єднано з № 63: старе посилання веде на нову сторінку.

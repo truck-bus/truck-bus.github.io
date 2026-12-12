@@ -574,10 +574,26 @@ footer nav a,.legal a,.foot-contacts a{display:inline-flex;align-items:center;mi
 .product-pic .illus{left:auto;top:auto;right:12px;bottom:12px}
 
 .privacy{margin-top:10px;opacity:.8}
-.call-float{display:none}
+.call-dock{display:none}
+.messengers{display:flex;flex-wrap:wrap;gap:8px}
+.msg-link{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:40px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:.9rem;transition:border-color .2s,color .2s}
+.msg-link .ico{width:18px;height:18px}
+.msg-viber .ico{color:#7360f2}.msg-telegram .ico{color:#229ed9}
+.msg-viber:hover{border-color:#7360f2}.msg-telegram:hover{border-color:#229ed9}
+.contact-messengers{margin-top:8px}
+.form-messengers{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.form-messengers>span{font-size:.85rem;opacity:.75}
+.foot-messengers{margin-top:6px}
+.foot-messengers .msg-link{background:transparent;min-height:36px;padding:6px 13px}
 @media (max-width:760px){
-  .call-float{position:fixed;z-index:20;left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:40px;background:var(--wine);color:#fff;font-weight:650;box-shadow:0 8px 26px #2a0b1a40;transition:transform .3s,opacity .3s}
+  .call-dock{position:fixed;z-index:20;left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}
+  .call-float{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:40px;background:var(--wine);color:#fff;font-weight:650;box-shadow:0 8px 26px #2a0b1a40}
   .call-float .ico{width:20px;height:20px}
+  .dock-messengers{flex-wrap:nowrap}
+  .dock-messengers .msg-link{width:52px;min-height:52px;padding:0;justify-content:center;border:0;box-shadow:0 8px 26px #2a0b1a30}
+  .dock-messengers .msg-link span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .dock-messengers .msg-link .ico{width:23px;height:23px}
   body{padding-bottom:82px}
-  body[data-page=contacts] .call-float{display:none}
+  body[data-page=contacts] .call-dock{display:none}
 }
+.coordinates .msg-link .ico{width:18px;height:18px;padding:0;margin:0;background:none;border-radius:0;flex:none}.coordinates .msg-link{min-height:40px}
