@@ -1,7 +1,7 @@
-// Static pages. All links stay relative so the showroom can live at /truck-bus/.
+// Static pages. All links stay relative so the showroom can live at the domain root.
 const fs = require('node:fs');
 const dir = fs.existsSync('dist/content.js') ? 'dist' : '.';
-const root = 'https://imax-avto.github.io/truck-bus/';
+const root = 'https://truck-bus.github.io/';
 const phone = '<a class="phone" href="tel:+380638363863">+38 (063) 836 38 63</a>';
 const email = '<a href="mailto:truck1bus@ukr.net">truck1bus@ukr.net</a>';
 const icons = {
@@ -48,7 +48,7 @@ const lead = (title,copy) => `<div class="wrap intro"><h1>${title}</h1><p>${copy
 const facts = v => `<dl class="facts">${v.facts.map(([val,key])=>`<div><dt>${key}</dt><dd>${val}</dd></div>`).join('')}</dl>`;
 const element = (title,copy,href,button) => `<section class="wrap contact-band"><div><h2>${title}</h2><p>${copy}</p></div>${inquire(href,button)}</section>`;
 function page(id,title,description,html,active=id,img='nqr'){
-  const base = id==='404' ? '<base href="/truck-bus/">' : '';
+  const base = id==='404' ? '<base href="/">' : '';
   fs.writeFileSync(dir+'/'+id+'.html',`<!DOCTYPE html>
 <html lang="uk">
 <head><meta charset="utf-8">${base}<meta name="viewport" content="width=device-width,initial-scale=1">

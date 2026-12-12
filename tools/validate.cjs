@@ -24,10 +24,10 @@ for (const page of pages){
   for(const [,path] of html.matchAll(/data-article="([^"]+)"/g))assert(articles.some(a=>a.path===path),'Missing article '+path);
 }
 for(const page of pages)for (const [,ref] of read(page).matchAll(/(?:src|href)="([^"]+)"/g)) {
-  if(/^(?:https?:|tel:|mailto:|\/truck-bus\/)/.test(ref))continue;
-  const url=new URL(ref,'https://example.com/truck-bus/'+page);
-  assert(url.pathname.startsWith('/truck-bus/'),'Escaped project root: '+ref);
-  const name=decodeURIComponent(url.pathname.slice(11))||'index.html';
+  if(/^(?:https?:|tel:|mailto:|\/)/.test(ref))continue;
+  const url=new URL(ref,'https://truck-bus.github.io/'+page);
+  assert(url.origin==='https://truck-bus.github.io','Escaped project root: '+ref);
+  const name=decodeURIComponent(url.pathname.slice(1))||'index.html';
   refs.add(name);
   if(url.hash)assert(ids.get(name)?.has(url.hash.slice(1)),'Missing anchor '+ref);
 }
