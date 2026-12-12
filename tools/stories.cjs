@@ -14,7 +14,7 @@ const dates = Object.keys(projects).map(Number).sort((a,b)=>{
   const key = id => projects[id].date.split('.').reverse().join('');
   return key(b).localeCompare(key(a));
 });
-const related = {2:[27,51,52],3:[49,44,50],4:[27,52,49],5:[47,51,50],6:[65,63,66],7:[63,61,48],
+const related = {2:[27,51,52],3:[49,44,50],4:[27,52,49],5:[47,51,50],6:[65,63,66],7:[63,61,55],
   8:[57,58,46],9:[65,62,26],10:[66,56],11:[],12:[61,55],13:[47,52],17:[65,66,47]};
 const bodyKeys = {7:'tent',8:'dry',9:'cold',10:'special',11:'bread'};
 const models = {14:'Isuzu NMR85',16:'Isuzu NQR90'};
@@ -35,7 +35,7 @@ function photo(id,i=0,cls='',lazy=true){
   return `<button type="button" class="shot ${cls}" data-album="${id}" data-photo="${i}" aria-label="${esc(title)}, фото ${i+1} з ${images.length}"><img ${lazy?'loading="lazy"':'fetchpriority="high"'} src="${images[i]}" alt="${esc(title)}"></button>`;
 }
 // Each collection is ordered with its cover first.
-const serviceLinks={47:'conversion',26:'insulation',46:'insulation',54:'insulation',58:'insulation',66:'workshops',56:'workshops',48:'platforms',55:'platforms',61:'platforms',63:'platforms'};
+const serviceLinks={47:'conversion',26:'insulation',46:'insulation',54:'insulation',58:'insulation',66:'workshops',56:'workshops',55:'platforms',61:'platforms',63:'platforms'};
 function card(id,filterable=false){
   const p=projects[id], cover=0;
   const images=albums[id].images;

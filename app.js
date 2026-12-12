@@ -10,7 +10,12 @@
     menu.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
     nav.classList.toggle('open', open);
   }
-  menu.onclick = () => toggleMenu(!nav.classList.contains('open'));
+  menu.onclick = e => {
+    const open = !nav.classList.contains('open');
+    toggleMenu(open);
+    // З клавіатури фокус переходить у меню, бо посилання стоять у розмітці перед кнопкою.
+    if (open && e.detail === 0) nav.querySelector('a')?.focus({preventScroll:true});
+  };
   document.addEventListener('click', e => { if (!menu.contains(e.target)) toggleMenu(false) });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && nav.classList.contains('open')) {toggleMenu(false); menu.focus()}
@@ -90,7 +95,7 @@
     const panorama=one('.panorama'), points=one('.points'), pins=all('.point'), info=one('#point-info');
     const notes=[
       [[.626,.16,'Холодильна установка','Підтримує температуру в дорозі.'],[.825,.44,'Ізотермічний кузов','Утеплені стінки й дах зберігають холод.']],
-      [[.49,.52,'Міське шасі','Компактне шасі вантажністю 3 т.'],[.805,.58,'Відкидні борти','Палети можна завантажити збоку.']],
+      [[.49,.52,'Міське шасі','Компактне шасі вантажністю 3,5 т.'],[.805,.58,'Відкидні борти','Палети можна завантажити збоку.']],
       [[.5,.51,'Isuzu NPR75','Для доставки меблів і техніки в закритому кузові.'],[.812,.39,'Панелі кузова','Композит з алюмінієвим обрамленням.']]
     ];
     let current=0,next=0,sequence=0,open=-1;
@@ -416,7 +421,8 @@
   }
   if(page==='catalog'||page==='works'){
     const cards=all('[data-type]'), tabs=all('[data-filter]'), search=one('#search');
-    const simplify = value => value.toLocaleLowerCase('uk').replace(/[^\p{L}\p{N}]/gu,'');
+    const look={'а':'a','в':'b','е':'e','є':'e','ё':'e','к':'k','м':'m','н':'h','о':'o','р':'p','с':'c','т':'t','у':'y','х':'x','і':'i','ї':'i','и':'i','й':'i'};
+    const simplify = value => value.toLocaleLowerCase('uk').replace(/[^\p{L}\p{N}]/gu,'').replace(/[авеєёкмнорстухіїий]/g,c=>look[c]);
     const params=new URLSearchParams(location.search);
     let filter = tabs.some(t=>t.dataset.filter===params.get('type'))?params.get('type'):'all';
     search.value=params.get('q')||'';

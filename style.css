@@ -572,3 +572,12 @@ header nav a:not(.btn){white-space:nowrap}
 footer nav a,.legal a,.foot-contacts a{display:inline-flex;align-items:center;min-height:32px}
 @media (max-width:760px){footer nav a,.legal a,.foot-contacts a,.suggestion .link,.project-link{min-height:44px}}
 .product-pic .illus{left:auto;top:auto;right:12px;bottom:12px}
+
+.privacy{margin-top:10px;opacity:.8}
+.call-float{display:none}
+@media (max-width:760px){
+  .call-float{position:fixed;z-index:20;left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:40px;background:var(--wine);color:#fff;font-weight:650;box-shadow:0 8px 26px #2a0b1a40;transition:transform .3s,opacity .3s}
+  .call-float .ico{width:20px;height:20px}
+  body{padding-bottom:82px}
+  body[data-page=contacts] .call-float{display:none}
+}

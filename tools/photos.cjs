@@ -172,18 +172,6 @@ module.exports = {
     "assets/images_202.webp",
     "assets/images_204.webp"
   ],
-  "48": [
-    "assets/images_borttentnew_bort_tent_4.webp",
-    "assets/images_borttentnew_bort_tent_5.webp",
-    "assets/images_borttentnew_bort_tent_6.webp",
-    "assets/images_borttentnew_bort_tent_7.webp",
-    "assets/images_borttentnew_bort_tent_8.webp",
-    "assets/images_borttentnew_bort_tent_2.webp",
-    "assets/images_borttentnew_bort_tent_1.webp",
-    "assets/images_borttentnew_bort_tent_3.webp",
-    "assets/images_borttentnew_bort_tent_9.webp",
-    "assets/images_borttentnew_bort_tent_10.webp"
-  ],
   "49": [
     "assets/images_08_06_2015.webp",
     "assets/images_08_06_2015_1.webp",

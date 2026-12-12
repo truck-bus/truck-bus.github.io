@@ -49,6 +49,7 @@ const header = page => `<a class="skip" href="#main">До змісту</a>
 <div class="call"><a class="phone" href="tel:+380638363863" aria-label="Зателефонувати +38 (063) 836 38 63">${icon('phone')}<span>+38 (063) 836 38 63</span></a><a class="btn head-cta" href="contacts.html#request">Залишити запит</a><button id="menu" aria-label="Відкрити меню" aria-controls="nav" aria-expanded="false">${icon('menu')}${icon('close')}</button></div></div></header>`;
 const footer = `<footer><div class="wrap foot"><div>${logo}<p>Комерційні автомобілі<br>Черкаси, Україна</p></div><nav aria-label="Розділи">${links('')}</nav><div class="foot-contacts">${phone}${email}<a href="contacts.html">бульв. Шевченка, 242/1, офіс 704 Б</a><span class="foot-hours">${hours}</span></div></div>
 <div class="wrap legal"><span>© ${new Date().getFullYear()} Трак-Бас</span><a href="partners.html">Співпраця</a><a href="#main">Нагору ↑</a></div></footer>
+<a class="call-float" href="tel:+380638363863" aria-label="Зателефонувати +38 (063) 836 38 63">${icon('phone')}<span>Зателефонувати</span></a>
 <script src="app.js" defer></script>`;
 const lead = (title,copy) => `<div class="wrap intro"><h1>${title}</h1><p>${copy}</p></div>`;
 const facts = v => `<dl class="facts">${v.facts.map(([val,key])=>`<div><dt>${key}</dt><dd>${val}</dd></div>`).join('')}</dl>`;
@@ -97,7 +98,7 @@ ${facts(v)}
 ${vehicles.map((v,i)=>`<button class="choice" data-model="${i}" aria-pressed="${i===0}"><img src="media/${v.id}-side.webp" alt=""><span><strong>${v.model}</strong><small>${v.short||v.body}</small></span></button>`).join('')}
 <a class="all-models" href="catalog.html">${icon('grid')} Весь каталог</a>
 </div></div></section>`;
-const steps=(images,title)=>stepper(images,title,title.startsWith('Тент')?'work-48.html':'bus-body.html');
+const steps=(images,title)=>stepper(images,title,title.startsWith('Тент')?'work-63.html':'bus-body.html');
 const selection=`<section class="wrap section pick-section" id="catalog">
 <div class="heading"><h2>Знайдіть свій <em>наступний автомобіль.</em></h2><a class="btn outline" href="catalog.html">${icon('grid')} Каталог техніки</a></div>
 <div class="finder"><div class="finder-text"><h3>Що ви перевозите?</h3><div class="tags" role="group" aria-label="Вид вантажу">${['Продукти','Палети','Меблі та техніку','Випічку','Обладнання бригади'].map((t,i)=>`<button data-load="${i}" aria-pressed="${i===0}">${t}</button>`).join('')}</div></div>
@@ -112,9 +113,9 @@ function card(title,sub,url,img,kind,keywords,cta){
 page('catalog','Каталог техніки та кузовів | Трак-Бас','Моделі Isuzu NQR90, NMR85, NPR75. Підбір кузова під вантаж, ремонт і переобладнання.',lead('Каталог <em>техніки</em>','Оберіть шасі та кузов для свого вантажу. Ціну й наявність уточнимо для вашої комплектації.')+`
 <section class="wrap catalog"><div class="filters"><div class="tags" role="group" aria-label="Категорії">${[['all','Усі'],['truck','Вантажівки'],['body','Кузови'],['bus','Сервіс']].map(([key,label],i)=>`<button data-filter="${key}" aria-pressed="${!i}">${label}</button>`).join('')}</div><label class="search">${icon('search')}<input id="search" type="search" aria-label="Пошук у каталозі" placeholder="Модель або тип кузова"></label></div>
 <p role="status" id="result-count"></p><div class="products">
-${vehicles.map(v=>card(v.model,v.body,v.id+'.html','media/'+v.id+'-side.webp','truck',v.key+' '+v.caption,'Про модель')).join('')}
-${bodies.map(([id,name,sub,,,pic,,keywords])=>card(name,sub,'bodies.html#'+id,'assets/images_'+pic+'.webp','body',keywords,'Про кузов')).join('')}
-${card('Ремонт і переобладнання','Автобуси, фургони та бортові платформи','service.html',albums[2].images[0],'bus','Богдан Еталон ПАЗ I-VAN кузовний ремонт автобуси сервіс','Перелік послуг')}</div>
+${vehicles.map(v=>card(v.model,v.body,v.id+'.html','media/'+v.id+'-side.webp','truck',v.key+' '+v.caption+' Ісузу Исузу шасі вантажівка вантажний автомобіль '+[...v.facts.flat(),...v.details.flat()].join(' '),'Про модель')).join('')}
+${bodies.map(([id,name,sub,desc,options,pic,,keywords])=>card(name,sub,'bodies.html#'+id,'assets/images_'+pic+'.webp','body',keywords+' кузов фургон виготовлення '+desc+' '+options.split('|').join(' '),'Про кузов')).join('')}
+${card('Ремонт і переобладнання','Автобуси, фургони та бортові платформи','service.html',albums[2].images[0],'bus','Богдан Еталон ПАЗ I-VAN кузовний ремонт автобуси сервіс '+services.map(s=>s[0]+' '+s[1]).join(' ')+' ДТП аварія двигун коробка передач ходова гальма переобладнання низький вхід підйомник','Перелік послуг')}</div>
 <div class="empty" hidden><h2>Нічого не знайдено</h2><p>Змініть категорію або спробуйте пошук за назвою моделі.</p><button class="btn outline" id="reset-search">Скинути пошук</button></div></section>`+element('Допомога з вибором','Підкажемо, яке шасі підійде для вашого вантажу.','Підбір техніки','Залишити запит'));
 
 
@@ -157,13 +158,15 @@ page('about','Про компанію Трак-Бас | Черкаси','Авт�
 makePages({page,lead,element,inquire,icon});
 page('contacts','Контакти Трак-Бас | Черкаси','Телефон, електронна пошта й адреса офісу Трак-Бас. Звернення щодо вартості та комплектації автомобіля.',
 `<section class="wrap section contact-layout"><div class="contact-copy"><p class="kicker">Трак-Бас · Черкаси</p><h1>Контакти</h1><p>Зателефонуйте або підготуйте лист, щоб уточнити комплектацію, наявність і вартість.</p><div class="coordinates"><div>${icon('phone')}${phone}</div><div>${icon('mail')}${email}</div><div>${icon('place')}<div>м. Черкаси, бульв. Шевченка, 242/1<br>офіс 704 Б<br><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Черкаси+бульвар+Шевченка+242%2F1" target="_blank" rel="noopener">Показати на карті</a></div></div><div>${icon('clock')}<div>Пн–Пт 09:00–20:00<br>Сб 09:00–18:00</div></div></div><p class="note">Перед поїздкою до офісу узгодьте час зустрічі телефоном.</p></div>
-<form id="request"><h2>Ваш <em>запит</em></h2><div class="fields"><label>Ім’я<input name="name" autocomplete="name" required maxlength="90" placeholder="Ваше ім’я"></label><label>Телефон<input name="phone" type="tel" autocomplete="tel" required maxlength="24" placeholder="+380"></label></div>
+<form id="request" action="mailto:truck1bus@ukr.net" method="post" enctype="text/plain"><h2>Ваш <em>запит</em></h2><div class="fields"><label>Ім’я<input name="name" autocomplete="name" required maxlength="90" placeholder="Ваше ім’я"></label><label>Телефон<input name="phone" type="tel" autocomplete="tel" required maxlength="24" placeholder="+380"></label></div>
 <label>Тема<input name="subject" required maxlength="200" value="Підбір автомобіля" list="topics"></label>
 <datalist id="topics"><option>Підбір автомобіля</option><option>Виготовлення кузова</option><option>Ремонт автобуса</option><option>Переобладнання</option><option>Співпраця</option></datalist>
 <label>Подробиці<textarea name="message" rows="3" maxlength="900" placeholder="Що плануєте перевозити або які роботи потрібні?"></textarea></label>
-<div class="actions"><button class="btn" type="submit">Підготувати лист</button><button class="link" id="copy" type="button">Скопіювати запит</button></div><p class="note" role="status" id="form-status">Лист відкриється у вашій пошті. Надішліть його, щоб менеджер отримав запит.</p></form></section>`);
+<div class="actions"><button class="btn" type="submit">Підготувати лист</button><button class="link" id="copy" type="button">Скопіювати запит</button></div><p class="note" role="status" id="form-status">Лист відкриється у вашій пошті. Надішліть його, щоб менеджер отримав запит.</p><p class="note privacy">Ім’я та телефон використовуємо лише для відповіді на ваш запит і не передаємо стороннім.</p></form></section>`);
 page('404','Сторінку не знайдено | Трак-Бас','Повернутися до каталогу автомобілів.',`<div class="wrap section empty lost"><img src="media/nmr-side.webp" alt=""><p class="kicker">404</p><h1>Сторінку не знайдено</h1><a class="btn" href="catalog.html">Відкрити каталог</a></div>`);
 fs.writeFileSync(dir+'/.nojekyll','');
+// Проєкт № 48 об’єднано з № 63: старе посилання веде на нову сторінку.
+fs.writeFileSync(dir+'/work-48.html','<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="'+root+'work-63.html"><meta http-equiv="refresh" content="0; url=work-63.html"><title>Борт-тент: три способи завантаження | Трак-Бас</title></head><body><a href="work-63.html">Перейти на сторінку проєкту</a></body></html>\n');
 fs.writeFileSync(dir+'/robots.txt','User-agent: *\nDisallow:\n');
 fs.writeFileSync(dir+'/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+pages.map(file=>'<url><loc>'+root+file+'</loc></url>').join('\n')+'</urlset>\n');
 

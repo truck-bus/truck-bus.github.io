@@ -8,10 +8,11 @@ for(const script of ['app.js','gallery.js']) new vm.Script(read(script));
 const {topics,albums} = require('./stories.cjs');
 const projects = require('./projects.cjs');
 const refs=new Set(), photos=new Set(), used=new Set(), linkMap = new Map();
-const pages=[...files].filter(file=>file.endsWith('.html')&&!file.includes('/'));
-assert.equal(Object.keys(projects).length,21);
+const redirects=new Set(['work-48.html']);
+const pages=[...files].filter(file=>file.endsWith('.html')&&!file.includes('/')&&!redirects.has(file));
+assert.equal(Object.keys(projects).length,20);
 assert.equal(Object.keys(topics).length,13);
-assert.equal(pages.length,45);
+assert.equal(pages.length,44);
 const ids=new Map();
 for (const page of pages){
   const html=read(page);
