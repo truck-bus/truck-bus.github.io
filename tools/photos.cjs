@@ -1,6 +1,7 @@
 // Paths on disk. Escape each segment once when building a page.
 module.exports = {
   "2": [
+    "assets/images_remont_kuzova_new_remont_etalon4.jpg",
     "assets/images_remont_kuzova_new_remont_kuzova_salon.jpg",
     "assets/images_кузоной_ремонт_2.jpg",
     "assets/images_remont_kuzova_new_remont_kuzova_1.jpg",
@@ -9,7 +10,6 @@ module.exports = {
     "assets/images_remont_kuzova_new_remont_kuzova_avtobusa3.jpg",
     "assets/images_remont_kuzova_new_remont_kuzova_avtobusa4.jpg",
     "assets/images_remont_kuzova_new_remont_kuzova_avtobusa5.jpg",
-    "assets/images_remont_kuzova_new_remont_etalon4.jpg",
     "assets/images_remont_kuzova_new_remont_etalon3.jpg",
     "assets/images_remont_kuzova_new_remont_kuzova_avtobusa_salon22.jpg",
     "assets/images_remont_kuzova_new_remont_kuzova_avtobusa_salon23.jpg",
@@ -26,10 +26,10 @@ module.exports = {
     "assets/images_slider_6.jpg"
   ],
   "3": [
+    "assets/images_posledtp_20210104_091653.jpg",
     "assets/images_remont_kuzova_new_ .jpg",
     "assets/images_remont_kuzova_new_  3.jpg",
     "assets/images_posledtp_20201008_084656.jpg",
-    "assets/images_posledtp_20210104_091653.jpg",
     "assets/images_posledtp_20201008_084736.jpg",
     "assets/images_posledtp_20210104_091729.jpg"
   ],
@@ -45,6 +45,7 @@ module.exports = {
     "assets/images_slider_5.jpg"
   ],
   "7": [
+    "assets/images_new_bort_tent_12.jpg",
     "assets/images_new_bort_tent_bort_1.jpg",
     "assets/images_new_bort_tent_13.jpg",
     "assets/images_new_bort_tent_platforma_bort2 1.jpg",
@@ -53,16 +54,15 @@ module.exports = {
     "assets/images_new_bort_tent_bort_3.jpg",
     "assets/images_new_bort_tent_bort_4.jpg",
     "assets/images_new_bort_tent_- .jpg",
-    "assets/images_new_bort_tent_12.jpg",
     "assets/images_new_bort_tent_5.jpg",
     "assets/images_new_bort_tent_7.jpg"
   ],
   "8": [
+    "assets/images_promka_promka1.jpg",
     "assets/images_promka_promka9.jpg",
     "assets/images_promka_promka8.jpg",
     "assets/images_promka_promka2.jpg",
     "assets/images_promka_promka3.jpg",
-    "assets/images_promka_promka1.jpg",
     "assets/images_promka_promka7.jpg",
     "assets/images_promka_promka6.jpg",
     "assets/images_promka_promka5.jpg",
@@ -70,8 +70,8 @@ module.exports = {
     "assets/images_promka_promka11.jpg"
   ],
   "9": [
-    "assets/images_izotrmanew_11.jpg",
     "assets/images_izotrmanew_013.jpg",
+    "assets/images_izotrmanew_11.jpg",
     "assets/images_izotrmanew_20200724_103946.jpg",
     "assets/images_izotrmanew_ref.jpg",
     "assets/images_izotrmanew_012.jpg",
@@ -80,8 +80,8 @@ module.exports = {
     "assets/images_izotrmanew_pol_nerg.jpg"
   ],
   "10": [
-    "assets/images_specfurgon_20200330_161057.jpg",
     "assets/images_specfurgon_2.jpg",
+    "assets/images_specfurgon_20200330_161057.jpg",
     "assets/images_specfurgon_3.jpg",
     "assets/images_specfurgon_20200310_134600.jpg",
     "assets/images_specfurgon_vahtovka_otsek1.jpg",
@@ -128,6 +128,7 @@ module.exports = {
     "assets/images_isuzu_isuzu_nqr10.jpg"
   ],
   "17": [
+    "assets/images_nmr_isuzu_nmr_6.jpg",
     "assets/images_партнерам.jpg"
   ],
   "26": [
@@ -164,19 +165,19 @@ module.exports = {
   ],
   "47": [
     "assets/images_%20206.jpg",
+    "assets/images_203.jpg",
     "assets/images_201.jpg",
     "assets/images_200.jpg",
     "assets/images_205.jpg",
     "assets/images_202.jpg",
-    "assets/images_203.jpg",
     "assets/images_204.jpg"
   ],
   "48": [
+    "assets/images_borttentnew_bort_tent_4.jpg",
     "assets/images_borttentnew_bort_tent_5.jpg",
     "assets/images_borttentnew_bort_tent_6.jpg",
     "assets/images_borttentnew_bort_tent_7.jpg",
     "assets/images_borttentnew_bort_tent_8.jpg",
-    "assets/images_borttentnew_bort_tent_4.jpg",
     "assets/images_borttentnew_bort_tent_2.jpg",
     "assets/images_borttentnew_bort_tent_1.jpg",
     "assets/images_borttentnew_bort_tent_3.jpg",
@@ -203,9 +204,9 @@ module.exports = {
     "assets/images_03.07.15_5.jpg"
   ],
   "51": [
+    "assets/images_20.08.2015_2.jpg",
     "assets/images_20.08.2015_1.jpg",
     "assets/images_20.08.2015_3.jpg",
-    "assets/images_20.08.2015_2.jpg",
     "assets/images_20.08.2015_5.jpg",
     "assets/images_20.08.2015_13.jpg",
     "assets/images_20.08.2015_9.jpg",
@@ -244,8 +245,8 @@ module.exports = {
     "assets/images_05.11.2015_5.jpg"
   ],
   "57": [
-    "assets/images_30.11.2015_1.jpg",
     "assets/images_30.11.2015_2.jpg",
+    "assets/images_30.11.2015_1.jpg",
     "assets/images_30.11.2015_3.jpg",
     "assets/images_30.11.2015_4.jpg",
     "assets/images_30.11.2015_5.JPG"
@@ -259,10 +260,10 @@ module.exports = {
     "assets/images_22.02.2016_6.jpg"
   ],
   "61": [
+    "assets/images_new_bort_tent_bort_tent_12.jpg",
     "assets/images_new_bort_tent_14.jpg",
     "assets/images_new_bort_tent_bort_tent_14.jpg",
     "assets/images_new_bort_tent_bort_tent_15.jpg",
-    "assets/images_new_bort_tent_bort_tent_12.jpg",
     "assets/images_new_bort_tent_bort_tent_13.jpg",
     "assets/images_new_bort_tent_bort_tent_11.jpg",
     "assets/images_new_bort_tent_13.jpg"
@@ -275,10 +276,10 @@ module.exports = {
     "assets/images_nmr_20181031_145626.jpg"
   ],
   "63": [
+    "assets/images_borttentnew_bort_tent_5.jpg",
     "assets/images_borttentnew_bort_tent_7.jpg",
     "assets/images_borttentnew_bort_tent_6.jpg",
     "assets/images_borttentnew_bort_tent_8.jpg",
-    "assets/images_borttentnew_bort_tent_5.jpg",
     "assets/images_borttentnew_bort_tent_4.jpg",
     "assets/images_borttentnew_bort_tent_2.jpg",
     "assets/images_borttentnew_bort_tent_1.jpg",
@@ -293,8 +294,8 @@ module.exports = {
     "assets/images_kurcha_isuzu_nqr_ref_4.jpg"
   ],
   "66": [
-    "assets/images_specfurgon_1.jpg",
     "assets/images_specfurgon_2.jpg",
+    "assets/images_specfurgon_1.jpg",
     "assets/images_specfurgon_20200310_134100.jpg",
     "assets/images_specfurgon_20200323_115534.jpg",
     "assets/images_specfurgon_20200330_161827.jpg"

@@ -1,4 +1,5 @@
 // Customer-facing pages built from the catalogue, workshop notes and photographs.
+const {spotlight,reel}=require('./interiors.cjs');
 const projects = require('./projects.cjs');
 const details = require('./details.cjs');
 const files = require('./photos.cjs');
@@ -14,7 +15,7 @@ const dates = Object.keys(projects).map(Number).sort((a,b)=>{
   return key(b).localeCompare(key(a));
 });
 const related = {2:[27,51,52],3:[49,44,50],4:[27,52,49],5:[47,51,50],6:[65,63,66],7:[63,61,48],
-  8:[57,58,46],9:[65,62,26],10:[66,56],11:[],12:[61,55],13:[47,56],17:[65,66,47]};
+  8:[57,58,46],9:[65,62,26],10:[66,56],11:[],12:[61,55],13:[47,52],17:[65,66,47]};
 const bodyKeys = {7:'tent',8:'dry',9:'cold',10:'special',11:'bread'};
 const models = {14:'Isuzu NMR85',16:'Isuzu NQR90'};
 const albums = {};
@@ -33,17 +34,14 @@ function photo(id,i=0,cls='',lazy=true){
   const {images,title}=albums[id];
   return `<button type="button" class="shot ${cls}" data-album="${id}" data-photo="${i}" aria-label="${esc(title)}, фото ${i+1} з ${images.length}"><img ${lazy?'loading="lazy"':'fetchpriority="high"'} src="${images[i]}" alt="${esc(title)}"></button>`;
 }
-function album(id,cover=0) {
-  const {images}=albums[id];
-  return `<div class="showcase-photo">${photo(id,cover,'lead-photo',false)}
-   ${images.length>1?`<div class="samples">${images.map((_,i)=>i).filter(i=>i!==cover).slice(0,4).map(i=>photo(id,i)).join('')}
-   <button class="more-shots" data-album="${id}">Усі фото <span>${images.length}</span></button></div>`:''}</div>`;
-}
+// Each collection is ordered with its cover first.
+const serviceLinks={47:'conversion',26:'insulation',46:'insulation',54:'insulation',58:'insulation',66:'workshops',56:'workshops',48:'platforms',55:'platforms',61:'platforms',63:'platforms'};
 function card(id,filterable=false){
-  const p=projects[id], cover = {47:4,48:2,66:1,63:1,61:3,27:0,51:2,55:5}[id]||0;
+  const p=projects[id], cover=0;
+  const images=albums[id].images;
   const search=filterable?` data-type="${p.category}" data-search="${esc([p.title,p.date,p.lead,...p.paragraphs,...p.facts.flat()].join(' '))}"`:'';
   return `<a href="work-${id}.html" class="job"${search}>
-   <div class="job-pic"><img loading="lazy" src="${albums[id].images[cover]}" alt=""></div>
+   <div class="job-pic"><img loading="lazy" src="${images[cover]}" alt="">${filterable&&images.length>1?`<img class="job-preview" loading="lazy" src="${images[(cover+1)%images.length]}" alt=""><span class="photo-total">${images.length} фото</span>`:''}</div>
    <div class="job-meta"><span>${categories[p.category]}</span><time datetime="${p.date.split('.').reverse().join('-')}">${p.date}</time></div>
    <h3>${esc(p.title)}</h3></a>`;
 }
@@ -54,40 +52,45 @@ function picks(ids,title='Виконані <em>роботи</em>'){
 function table(facts){
   return facts.length?`<dl class="numbers">${facts.map(([key,val])=>`<div><dt>${esc(key)}</dt><dd>${esc(val)}</dd></div>`).join('')}</dl>`:'';
 }
+function collisionPair(){
+  return '<div class="repair-pair"><h2>До та після ремонту</h2><div>'+[3,0].map((n,i)=>'<figure>'+photo(3,n)+'<figcaption>'+(i?'Після ремонту':'До ремонту')+'</figcaption></figure>').join('')+'</div></div>';
+}
 function makePages({page,lead,element,inquire,icon}){
   const indexes={all:'Усі',...categories};
   page('works','Наші роботи | Трак-Бас','Фотографії виготовлених фургонів і бортових платформ, переобладнаних та відновлених автобусів.',
-    lead('Наші <em>роботи</em>','Відкрийте проєкт, щоб роздивитися кузов, зазирнути в салон чи побачити етапи ремонту.')+
-    `<section class="wrap catalog"><div class="filters"><div class="tags" role="group" aria-label="Види робіт">${Object.entries(indexes).map(([key,label])=>`<button data-filter="${key}" aria-pressed="${key==='all'}">${label}</button>`).join('')}</div>
+    spotlight(projects,albums)+
+    `<section class="wrap catalog" id="work-list"><div class="filters"><div class="tags" role="group" aria-label="Види робіт">${Object.entries(indexes).map(([key,label])=>`<button data-filter="${key}" aria-pressed="${key==='all'}">${label}</button>`).join('')}</div>
     <label class="search">${icon('search')}<input type="search" id="search" aria-label="Пошук робіт" placeholder="Модель або вид робіт"></label></div>
-    <p role="status" id="result-count"></p><div class="jobs">${dates.map(id=>card(id,true)).join('')}</div>
+    <div class="work-tools"><p role="status" id="result-count"></p><div class="layout-toggle" role="group" aria-label="Вигляд робіт"><button data-layout="grid" aria-label="Сітка" aria-pressed="true">${icon('grid')}</button><button data-layout="list" aria-label="Список" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/></svg></button></div></div><div class="jobs">${dates.map(id=>card(id,true)).join('')}</div>
     <div class="empty" hidden><h2>Проєктів не знайдено</h2><p>Спробуйте інше слово або перегляньте всі роботи.</p><button id="reset-search" class="btn outline">Показати всі роботи</button></div></section>`+
-    element('Маєте схожу задачу?','Розкажіть, з яким автомобілем працюєте і що потрібно змінити.','Консультація за прикладом робіт','Обговорити проєкт'));
+    element('Плануєте схожий проєкт?','Розкажіть, з яким автомобілем працюєте і що потрібно змінити.','Консультація за прикладом робіт','Обговорити проєкт'));
   for(const id of dates){
     const p=projects[id];
-    const linkText=p.related.includes('bodies')?'Варіанти кузова':p.related.includes('service')?'Послуги майстерні':'Про модель';
+    const topic=serviceLinks[id]||(p.category==='buses'?'bus-body':null);
+    const to=topic?topic+'.html':p.related;
+    const linkText=topic?details[Object.keys(topics).find(k=>topics[k]===topic)].title:'Про модель';
     const next=dates.filter(n=>n!==id).sort((a,b)=>Number(projects[b].category===p.category)-Number(projects[a].category===p.category)).slice(0,3);
     page('work-'+id,esc(p.title)+' | Трак-Бас',esc(p.lead),
-      `<article class="wrap story"><a class="back-link" href="works.html">${icon('prev')} Усі роботи</a>
+      `<article class="wrap story"><div class="story-nav"><a class="back-link" href="works.html#work-list">${icon('prev')} Усі роботи</a><a class="back-link" href="work-${dates[(dates.indexOf(id)+1)%dates.length]}.html">Наступна робота ${icon('next')}</a></div>
       <div class="story-grid"><div class="story-head"><p class="kicker">${categories[p.category]} · ${p.date}</p>
       <h1>${esc(p.title)}</h1><p class="standfirst">${esc(p.lead)}</p></div>
-      ${album(id,{47:4,48:2,66:1,63:1,61:3,51:2,55:5}[id]||0)}
+      ${reel(albums,id)}
       <div class="story-text">${p.paragraphs.map(t=>`<p>${esc(t)}</p>`).join('')}${table(p.facts)}
-      <div class="actions">${inquire(esc(p.title),'Обговорити подібний проєкт')}<a class="link" href="${p.related}">${linkText}</a></div></div></div></article>`+
+      <div class="actions">${inquire(esc(p.title),'Обговорити подібний проєкт')}<a class="link" href="${to}">${linkText}</a></div></div></div></article>`+
       picks(next,'Інші <em>роботи</em>'),'works');
   }
   for(const [id,slug] of Object.entries(topics)){
     const d=details[id],parent=id==17?'about':id>=6&&id<=11?'bodies':'service';
     const back={about:'Про нас',bodies:'Кузови',service:'Сервіс'}[parent];
-    const href=parent+'.html'+(bodyKeys[id]?'#'+bodyKeys[id]:'');
-    const list=d.sections.map(({title,text,items})=>`<section class="chapter"><h2>${esc(title)}</h2>
+    const href=parent+'.html'+(bodyKeys[id]?'#'+bodyKeys[id]:parent==='service'?'#repair-'+id:'');
+    const list=d.sections.map(({title,text,items},i)=>`<section class="chapter"><h2><span class="item-no">${String(i+1).padStart(2,'0')}</span>${esc(title)}</h2>
       ${text?`<p>${esc(text)}</p>`:''}${items.length?`<ul>${items.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}</section>`).join('');
     const cta=id==17?'Запропонувати співпрацю':parent==='bodies'?'Обговорити кузов':'Уточнити вартість';
     page(slug,esc(d.title)+' | Трак-Бас',esc(d.lead),
       `<article class="wrap story"><a href="${href}" class="back-link">${icon('prev')} ${back}</a>
       <div class="story-grid"><div class="story-head"><h1>${esc(d.title)}</h1><p class="standfirst">${esc(d.lead)}</p></div>
-      ${album(id,{2:8,3:3,7:8,8:4,9:1,10:1}[id]||0)}
-      <div class="story-text">${table(d.facts)}${list}<div class="actions">${inquire(d.title,cta)}<a class="link" href="tel:+380638363863">Зателефонувати</a></div></div></div></article>`+
+      ${reel(albums,id)}
+      <div class="story-text">${table(d.facts)}${id==3?collisionPair():''}${list}<div class="actions">${inquire(d.title,cta)}<a class="link" href="tel:+380638363863">Зателефонувати</a></div></div></div></article>`+
       picks(related[id]),parent);
   }
 }

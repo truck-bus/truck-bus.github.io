@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const dir = fs.existsSync('dist/media/truck-bus.png') ? 'dist' : '.';
 const {albumData, makePages, picks, photo, topics, albums} = require('./stories.cjs');
 const pages = [];
+const {silhouette,reel,workshopMenu,stepper,arrow}=require('./interiors.cjs');
 const root = 'https://truck-bus.github.io/';
 const phone = '<a class="phone" href="tel:+380638363863">+38 (063) 836 38 63</a>';
 const email = '<a href="mailto:truck1bus@ukr.net">truck1bus@ukr.net</a>';
@@ -52,14 +53,15 @@ const facts = v => `<dl class="facts">${v.facts.map(([val,key])=>`<div><dt>${key
 const element = (title,copy,href,button) => `<section class="wrap contact-band"><div><h2>${title}</h2><p>${copy}</p></div>${inquire(href,button)}</section>`;
 function page(id,title,description,html,active=id,img='nqr'){
   if(id!=='404')pages.push(id==='index'?'':id+'.html');
+  html = html.replace(/^[ \t]+$/gm,'');
   const base = id==='404' ? '<base href="/">' : '';
   fs.writeFileSync(dir+'/'+id+'.html',`<!DOCTYPE html>
 <html lang="uk">
 <head><meta charset="utf-8">${base}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title><meta name="description" content="${description}"><meta name="robots" content="noindex,follow"><meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="${root}media/${img}.webp"><meta property="og:url" content="${root}${id==='index'?'':id+'.html'}">
-<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="style.css">${html.includes('data-album=')?'<link rel="stylesheet" href="gallery.css">':''}</head>
-<body data-page="${id}">${header(active)}<main id="main">${html}</main>${footer}${albumData(html)}</body></html>\n`);
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="style.css">${html.includes('data-album=')?'<link rel="stylesheet" href="gallery.css">':''}${id==='index'?'':'<link rel="stylesheet" href="inside.css">'}</head>
+<body data-page="${id}">${header(active)}${id==='index'?'':'<div class="reading-line" aria-hidden="true"></div>'}<main id="main">${html}</main>${footer}${albumData(html)}</body></html>\n`);
 }
 
 function compare(){
@@ -91,7 +93,7 @@ ${facts(v)}
 ${vehicles.map((v,i)=>`<button class="choice" data-model="${i}" aria-pressed="${i===0}"><img src="media/${v.id}-side.webp" alt=""><span><strong>${v.model}</strong><small>${v.short||v.body}</small></span></button>`).join('')}
 <a class="all-models" href="catalog.html">${icon('grid')} Весь каталог</a>
 </div></div></section>`;
-const steps=(images,title)=>`<div class="steps" aria-label="${title}"><div class="step-photo">${images.map(([file,label],i)=>`<img alt="${label}" loading="lazy" src="assets/images_${file}.jpg" ${i?'hidden':''}>`).join('')}</div><div class="step-content"><h2>${title}</h2>${images.map(([file,label,copy],i)=>`<button class="step" aria-pressed="${!i}" data-step="${i}"><strong>${label}</strong><span ${i?'hidden':''}>${copy}</span></button>`).join('')}</div></div>`;
+const steps=(images,title)=>stepper(images,title,title.startsWith('Тент')?'work-48.html':'bus-body.html');
 const selection=`<section class="wrap section pick-section" id="catalog">
 <div class="heading"><h2>Знайдіть свій <em>наступний автомобіль.</em></h2><a class="btn outline" href="catalog.html">${icon('grid')} Каталог техніки</a></div>
 <div class="finder"><div class="finder-text"><h3>Що ви перевозите?</h3><div class="tags" role="group" aria-label="Вид вантажу">${['Продукти','Палети','Меблі та техніку','Випічку','Обладнання бригади'].map((t,i)=>`<button data-load="${i}" aria-pressed="${i===0}">${t}</button>`).join('')}</div></div>
@@ -101,23 +103,23 @@ const workshop = `<section class="wrap section split workshop" id="services"><di
 <div class="bus-pair">${[['200','До ремонту'],['203','Після ремонту']].map(([file,caption])=>`<figure><img loading="lazy" alt="Автобус. ${caption}" src="assets/images_${file}.jpg"><figcaption>${caption}</figcaption></figure>`).join('')}</div></section>`;
 page('index','Трак-Бас — комерційні автомобілі Isuzu у Черкасах','Оберіть вантажівку Isuzu, порівняйте варіанти кузовів та дізнайтеся про ремонт і переобладнання автобусів.',hero+selection+showcase()+workshop+picks([65,63,47])+element('Потрібна порада?','Розкажіть, що й куди перевозите. Допоможемо підібрати шасі та кузов.','Підбір автомобіля','Підібрати автомобіль'));
 function card(title,sub,url,img,kind,keywords,cta){
- return `<a class="product" data-type="${kind}" data-search="${title} ${sub} ${keywords}" href="${url}"><div class="product-pic"><img loading="lazy" src="${img}" alt="${title}">${kind==='truck'?`<img class="alternate" loading="lazy" src="${img.replace('-side','')}" alt="">`:''}</div><div class="product-info"><h2>${title}</h2><p>${sub}</p><span class="link">${cta}</span></div></a>`
+ return `<a class="product" data-type="${kind}" data-search="${title} ${sub} ${keywords}" href="${url}"><div class="product-pic"><img loading="lazy" src="${img}" alt="${title}">${kind==='truck'?`<span class="model-tag">${({'nqr.html':'Шасі до 6 т','nmr.html':'Шасі 3 т','npr.html':'Композитні панелі'})[url]}</span>`:''}${kind==='truck'?`<img class="alternate" loading="lazy" src="${img.replace('-side','')}" alt="">`:''}</div><div class="product-info"><h2>${title}</h2><p>${sub}</p><span class="link">${cta} ${arrow}</span></div></a>`
 }
-page('catalog','Каталог техніки та кузовів | Трак-Бас','Моделі Isuzu NQR90, NMR85, NPR75. Підбір кузова під вантаж, ремонт і переобладнання.',lead('Каталог техніки','Оберіть автомобіль, кузов або послугу. Вартість і наявність уточнимо для вашої комплектації.')+`
+page('catalog','Каталог техніки та кузовів | Трак-Бас','Моделі Isuzu NQR90, NMR85, NPR75. Підбір кузова під вантаж, ремонт і переобладнання.',lead('Каталог <em>техніки</em>','Оберіть шасі та кузов для свого вантажу. Ціну й наявність уточнимо для вашої комплектації.')+`
 <section class="wrap catalog"><div class="filters"><div class="tags" role="group" aria-label="Категорії">${[['all','Усі'],['truck','Вантажівки'],['body','Кузови'],['bus','Сервіс']].map(([key,label],i)=>`<button data-filter="${key}" aria-pressed="${!i}">${label}</button>`).join('')}</div><label class="search">${icon('search')}<input id="search" type="search" aria-label="Пошук у каталозі" placeholder="Модель або тип кузова"></label></div>
 <p role="status" id="result-count"></p><div class="products">
 ${vehicles.map(v=>card(v.model,v.body,v.id+'.html','media/'+v.id+'-side.webp','truck',v.key+' '+v.caption,'Про модель')).join('')}
 ${bodies.map(([id,name,sub,,,pic,,keywords])=>card(name,sub,'bodies.html#'+id,'assets/images_'+pic+'.jpg','body',keywords,'Про кузов')).join('')}
-${card('Ремонт і переобладнання','Автобуси, фургони та бортові платформи','service.html','assets/images_slider_1.jpg','bus','Богдан Еталон ПАЗ I-VAN кузовний ремонт автобуси сервіс','Перелік послуг')}</div>
+${card('Ремонт і переобладнання','Автобуси, фургони та бортові платформи','service.html',albums[2].images[0],'bus','Богдан Еталон ПАЗ I-VAN кузовний ремонт автобуси сервіс','Перелік послуг')}</div>
 <div class="empty" hidden><h2>Нічого не знайдено</h2><p>Змініть категорію або спробуйте пошук за назвою моделі.</p><button class="btn outline" id="reset-search">Скинути пошук</button></div></section>`+element('Допомога з вибором','Підкажемо, яке шасі підійде для вашого вантажу.','Підбір техніки','Залишити запит'));
 
 
 for(const v of vehicles){
  const albumId={nqr:65,nmr:14,npr:57}[v.id];
- const photos={nqr:[0,1,3],nmr:[0,2,1],npr:[1,2,3]}[v.id];
+ const photos={nqr:[0,1,3],nmr:[0,2,1],npr:[0,2,3]}[v.id];
  const extra={nqr:'Двері тримісної кабіни відчиняються на 90°. На універсальній рамі можна встановити платформу, фургон, евакуатор із частковим завантаженням або цистерну для харчових рідин.',nmr:'Компактне шасі з універсальною рамою підходить для бортової платформи, тентованого кузова та фургонів різних типів.',npr:'У цьому фургоні встановили фанерну обрешітку зі стрічкою для кріплення вантажу. Підлогу виконали з бакелітової фанери.'}[v.id];
  page(v.id,v.model+' — '+v.body+' | Трак-Бас',v.caption+'. '+v.desc,`
- <section class="wrap model"><a href="catalog.html" class="link">${icon('grid')} Каталог техніки</a><div class="split">
+ <section class="wrap model"><div class="story-nav"><a href="catalog.html" class="back-link">${icon('grid')} Каталог техніки</a><nav class="model-tabs" aria-label="Моделі Isuzu">${vehicles.map(item=>`<a href="${item.id}.html"${item===v?' aria-current="page"':''}>${item.model.split(' ')[1]}</a>`).join('')}</nav></div><div class="split">
  <div><div class="kicker">${v.body}</div><h1>${v.model}</h1><h2>${v.caption}</h2><p>${v.desc}</p>
  <div class="actions">${inquire(v.model+' · '+v.body)}<a class="btn outline" href="bodies.html#${v.variant}">Про кузов</a></div></div>
  <div class="viewer"><div class="model-photo"><img src="media/${v.id}.webp" fetchpriority="high" alt="${v.model}, ${v.body}"><img src="media/${v.id}-side.webp" alt="${v.model} збоку" hidden></div><div class="angles" role="group" aria-label="Ракурс автомобіля"><button data-angle="0" aria-pressed="true">Ракурс ¾</button><button data-angle="1" aria-pressed="false">Збоку</button><button data-album="${albumId}">${icon('grid')} Фото</button></div></div></div></section>
@@ -126,35 +128,37 @@ for(const v of vehicles){
  <section class="wrap section"><div class="heading"><h2>${v.model} <em>у деталях</em></h2><button data-album="${albumId}" class="link">Усі фото (${albums[albumId].images.length})</button></div><div class="gallery">${photos.map(i=>photo(albumId,i)).join('')}</div><a class="link project-link" href="work-${v.id==='nmr'?62:albumId}.html">${v.id==='nmr'?'Ізотермічний фургон на шасі NMR':'Як облаштували фургон'} ${icon('next')}</a></section>
  ` + element('Цікавить '+v.model+'?','Уточніть комплектацію, ціну й наявність у менеджера.',v.model+' · '+v.body,'Запитати про модель'),'catalog',v.id);
 }
-const bodyChooser = `<div class="wrap bodies"><div class="tags body-types" role="group" aria-label="Види кузовів">${bodies.map(([id],i)=>`<button data-body="${id}" aria-pressed="${i===0}">${['Ізотермічні','Бортові й тенти','Промтоварні','Хлібні','Спеціальні'][i]}</button>`).join('')}</div>
-${bodies.map(([id,title,sub,desc,options,pic,slug],i)=>`<div class="body-panel split" id="${id}" ${i?'hidden':''}>
-<div class="body-photo"><img src="assets/images_${pic}.jpg" alt="${title}"><button data-album="${[9,7,8,11,10][i]}" class="btn pale">${icon('grid')} Усі фото</button></div>
-<div><h2>${title}</h2><p>${desc}</p><ul>${options.split('|').map(s=>`<li>${s}</li>`).join('')}</ul><div class="actions"><a class="btn" href="${topics[[9,7,8,11,10][i]]}.html">Конструкція й оснащення</a>${inquire(title,'Обговорити кузов','link')}</div></div>
-</div>`).join('')}</div>`;
-page('bodies','Виготовлення кузовів | Трак-Бас','Фургони та бортові платформи для різних вантажів. Приклади оснащення та виготовлення кузовів у Черкасах.',lead('Кузови під ваш вантаж','Оберіть тип кузова, щоб переглянути варіанти оснащення й фотографії виконаних робіт.')+bodyChooser+
-`<div class="work"><div class="wrap split"><div class="work-copy"><p class="kicker">Isuzu NQR90</p><h2>Від шасі до <em>рефрижератора</em></h2><p>Потягніть роздільник, щоб побачити, як ізотермічний кузов і холодильна установка розміщуються на шасі.</p><a class="link" href="production.html">Як виготовляємо кузови</a></div>${compare()}</div></div>
-<section class="wrap section">${steps([['5','Бічне завантаження','Відсуньте тент і відкрийте борти, щоб завантажувати палети збоку.'],['4','Верхнє завантаження','Зсувна покрівля звільняє простір для подачі вантажу згори.'],['2','Напрямна даху','Каркас даху рухається вздовж напрямної до передньої стінки.'],['1','Закритий кузов','У транспортному положенні тент закриває кузов згори та з боків.']].map(([num,...rest])=>['borttentnew_bort_tent_'+num,...rest]),'Тент зі зсувним дахом')}</section>`);
+const bodyChooser = `<div class="wrap bodies"><div class="body-types" role="group" aria-label="Види кузовів">${bodies.map(([id],i)=>`<button data-body="${id}" aria-controls="${id}" aria-pressed="${i===0}">${silhouette(i)}<span>${["Ізотермічні","Бортові й тенти","Промтоварні","Хлібні","Спеціальні"][i]}</span></button>`).join("")}</div>
+${bodies.map(([id,title,sub,desc,options],i)=>{
+ const albumId=[9,7,8,11,10][i];
+ return `<div class="body-panel split" id="${id}" ${i?"hidden":""}>
+ ${reel(albums,albumId,0,true)}
+ <div class="body-copy"><p class="kicker">${sub}</p><h2>${title}</h2><p>${desc}</p><ul>${options.split("|").map(s=>`<li>${s}</li>`).join("")}</ul><div class="actions"><a class="btn" href="${topics[albumId]}.html">Конструкція й оснащення ${arrow}</a>${inquire(title,"Обговорити кузов","link")}</div></div>
+ </div>`}).join("")}</div>`;
+page('bodies','Виготовлення кузовів | Трак-Бас','Фургони та бортові платформи для різних вантажів. Приклади оснащення та виготовлення кузовів у Черкасах.',lead('Кузови <em>під ваш вантаж</em>','Оберіть тип кузова, щоб порівняти конструкцію, оснащення й приклади робіт.')+bodyChooser+
+`<div class="work"><div class="wrap split"><div class="work-copy"><p class="kicker">Isuzu NQR90 · Візуалізація</p><h2>Від шасі до <em>рефрижератора</em></h2><p>Потягніть роздільник, щоб побачити, як ізотермічний кузов і холодильна установка розміщуються на шасі.</p><a class="link" href="production.html">Як виготовляємо кузови</a></div>${compare()}</div></div>
+<section class="wrap section">${steps([['5','Бічне завантаження','Відсуньте тент і відкрийте борти, щоб завантажувати палети збоку.'],['4','Верхнє завантаження','Зсувна покрівля звільняє простір для подачі вантажу згори.'],['2','Напрямна даху','Каркас даху рухається вздовж напрямної до передньої стінки.'],['1','Закритий кузов','У транспортному положенні тент закриває кузов згори та з боків.']].map(([num,...rest])=>['borttentnew_bort_tent_'+num,...rest]),'Тент зі зсувним дахом')}</section>`+element('Підберемо кузов','Розкажіть про шасі, вантаж і спосіб завантаження.','Виготовлення кузова','Обговорити кузов'));
 const repairs=[['_svarka1','Відновлення каркаса','Після демонтажу обшивки оглядаємо каркас і замінюємо пошкоджені ділянки.'],['_svarka2','Монтаж панелей','На відновлений каркас встановлюємо зовнішні панелі кузова.'],['4','Фарбування','Готуємо поверхню, ґрунтуємо та фарбуємо кузов.'],['_salon25','Оздоблення салону','Монтуємо підлогу, обшивку, поручні та сидіння.']].map(([end,...rest])=>['remont_kuzova_new_remont_kuzova_avtobusa'+end,...rest]);
-page('service','Ремонт та переобладнання автобусів | Трак-Бас','Ремонт кузовів автобусів, агрегатів, фургонів та переобладнання пасажирського транспорту в Черкасах.',lead('Сервіс і переобладнання','Відновлюємо автобуси та вантажні кузови. Оберіть вид робіт, щоб дізнатися, що входить у ремонт.')+
-`<section class="wrap repairs">${services.map(([name,desc],i)=>`<details ${i===0?'open':''}><summary>${name}</summary><div><p>${desc}</p><div class="actions"><a class="link" href="${topics[[2,13,12,3,4,5][i]]}.html">Докладніше</a>${inquire(name,'Обговорити роботи','link')}</div></div></details>`).join('')}</section>
+page('service','Ремонт та переобладнання автобусів | Трак-Бас','Ремонт кузовів автобусів, агрегатів, фургонів та переобладнання пасажирського транспорту в Черкасах.',lead('Сервіс <em>і переобладнання</em>','Відновлюємо автобуси та вантажні кузови в Черкасах. Оберіть послугу, щоб побачити приклади робіт.')+
+workshopMenu(services,topics,albums,inquire)+`
 <section class="tray"><div class="wrap">${steps(repairs,'Етапи кузовного ремонту')}</div></section>
-<section class="wrap section split case"><div><p class="kicker">Виконані роботи</p><h2>Низький вхід до автобуса</h2><p>Під час відновлення автобуса встановили додаткові пневматичні двері й облаштували низьку підлогу для зручнішої посадки.</p><div class="tags"><button data-view="0" aria-pressed="true">До ремонту</button><button data-view="1" aria-pressed="false">Після ремонту</button></div><a class="link" href="work-47.html">Фото й опис робіт</a></div>
+<section class="wrap section split case"><div><p class="kicker">Виконані роботи</p><h2>Низький вхід <em>до автобуса</em></h2><p>Під час відновлення автобуса встановили додаткові пневматичні двері й облаштували низьку підлогу для зручнішої посадки.</p><div class="tags phase-switch" role="group" aria-label="Стан автобуса"><button data-view="0" aria-pressed="true">До ремонту</button><button data-view="1" aria-pressed="false">Після ремонту</button></div><a class="link" href="work-47.html">Фото й опис робіт</a></div>
 <div class="case-photos"><img loading="lazy" alt="До ремонту" src="assets/images_200.jpg"><img loading="lazy" alt="Після переобладнання" src="assets/images_203.jpg" hidden></div></section>`+
 element('Обговоріть ремонт','Вкажіть модель транспорту та опишіть пошкодження.','Ремонт транспорту','Залишити запит'));
 
 
 page('about','Про компанію Трак-Бас | Черкаси','Автомобілі, виробництво кузовів та ремонт комерційного транспорту в Черкасах. Роботи Трак-Бас.',
 `<section class="wrap section split about"><div><p class="kicker">Трак-Бас · Черкаси</p><h1>Транспорт — ваша справа. <em>Його надійність — наша.</em></h1></div><div><p>Підбираємо комерційні автомобілі Isuzu для міських і міжміських перевезень. Вибір починаємо з вантажу, маршруту й способу завантаження.</p><p>У Черкасах виготовляємо фургони та бортові платформи, відновлюємо кузови й салони автобусів. Ремонтуємо також причепи й напівпричепи.</p><p>Працюємо з технікою Isuzu, Hyundai, Iveco, Mercedes-Benz, MAN, Volvo, Scania, DAF і Renault.</p><a class="link" href="partners.html">Співпраця з партнерами</a></div></section>
-`+picks([66,65,62])+element('Поговорімо про ваш автомобіль','Зв’яжіться з менеджером, щоб узгодити комплектацію чи ремонт.','Консультація','Залишити запит'));
+<div class="wrap about-film">${[[6,0,"Каркас"],[6,1,"Монтаж кузова"],[57,0,"Готовий фургон"]].map(([id,n,l])=>`<figure>${photo(id,n)}<figcaption>${l}</figcaption></figure>`).join("")}</div>`+picks([66,65,62])+element('Поговорімо про ваш автомобіль','Зв’яжіться з менеджером, щоб узгодити комплектацію чи ремонт.','Консультація','Залишити запит'));
 makePages({page,lead,element,inquire,icon});
 page('contacts','Контакти Трак-Бас | Черкаси','Телефон, електронна пошта й адреса офісу Трак-Бас. Звернення щодо вартості та комплектації автомобіля.',
 `<section class="wrap section contact-layout"><div class="contact-copy"><p class="kicker">Трак-Бас · Черкаси</p><h1>Контакти</h1><p>Зателефонуйте або підготуйте лист, щоб уточнити комплектацію, наявність і вартість.</p><div class="coordinates"><div>${icon('phone')}${phone}</div><div>${icon('mail')}${email}</div><div>${icon('place')}<div>м. Черкаси, бульв. Шевченка, 242/1<br>офіс 704 Б<br><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Черкаси+бульвар+Шевченка+242%2F1" target="_blank" rel="noopener">Показати на карті</a></div></div></div><p class="note">Перед поїздкою до офісу узгодьте час зустрічі телефоном.</p></div>
-<form id="request"><h2>Ваш запит</h2><div class="fields"><label>Ім’я<input name="name" autocomplete="name" required maxlength="90" placeholder="Ваше ім’я"></label><label>Телефон<input name="phone" type="tel" autocomplete="tel" required maxlength="24" placeholder="+380"></label></div>
+<form id="request"><h2>Ваш <em>запит</em></h2><div class="fields"><label>Ім’я<input name="name" autocomplete="name" required maxlength="90" placeholder="Ваше ім’я"></label><label>Телефон<input name="phone" type="tel" autocomplete="tel" required maxlength="24" placeholder="+380"></label></div>
 <label>Тема<input name="subject" required maxlength="200" value="Підбір автомобіля" list="topics"></label>
 <datalist id="topics"><option>Підбір автомобіля</option><option>Виготовлення кузова</option><option>Ремонт автобуса</option><option>Переобладнання</option><option>Співпраця</option></datalist>
 <label>Подробиці<textarea name="message" rows="3" maxlength="900" placeholder="Що плануєте перевозити або які роботи потрібні?"></textarea></label>
 <div class="actions"><button class="btn" type="submit">Підготувати лист</button><button class="link" id="copy" type="button">Скопіювати запит</button></div><p class="note" role="status" id="form-status">Лист відкриється у вашій пошті. Надішліть його, щоб менеджер отримав запит.</p></form></section>`);
-page('404','Сторінку не знайдено | Трак-Бас','Повернутися до каталогу автомобілів.',`<div class="wrap section empty"><p class="kicker">404</p><h1>Сторінку не знайдено</h1><a class="btn" href="catalog.html">Відкрити каталог</a></div>`);
+page('404','Сторінку не знайдено | Трак-Бас','Повернутися до каталогу автомобілів.',`<div class="wrap section empty lost"><img src="media/nmr-side.webp" alt=""><p class="kicker">404</p><h1>Сторінку не знайдено</h1><a class="btn" href="catalog.html">Відкрити каталог</a></div>`);
 fs.writeFileSync(dir+'/.nojekyll','');
 fs.writeFileSync(dir+'/robots.txt','User-agent: *\nDisallow:\n');
 fs.writeFileSync(dir+'/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+pages.map(file=>'<url><loc>'+root+file+'</loc></url>').join('\n')+'</urlset>\n');

@@ -137,6 +137,7 @@
     document.documentElement.classList.remove('tb-viewing');
     strip.replaceChildren();
     photo.removeAttribute('src');
+    opener?.dispatchEvent(new CustomEvent('gallery-return',{detail:index}));
     opener?.focus({ preventScroll: true });
     opener = album = null;
   });
