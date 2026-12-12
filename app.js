@@ -34,37 +34,172 @@
     const tabs=all(tab,root), panels=all(panel,root);
     tabs.forEach((item,i)=>item.addEventListener('click',()=>select(tabs,panels,i)));
   }
+  const ease = 'cubic-bezier(.22,.72,.18,1)';
+  function animate(el,frames,duration,delay=0){
+    if(!reduced.matches && el.animate) return el.animate(frames,{duration,delay,easing:ease,fill:'backwards'});
+  }
+  function reveal(image,dir=1) {
+    return animate(image,[
+      {clipPath:dir>0?'inset(0 0 0 100%)':'inset(0 100% 0 0)',transform:'translateX('+dir*1.5+'%) scale(1.04)'},
+      {clipPath:'inset(0 0 0 0)',transform:'none'}
+    ],680);
+  }
+  function drag(el,layer,go){
+    let start,delta;
+    function end() {
+      if(!start)return;
+      layer.style.transform='';
+      if(delta)animate(layer,[{transform:delta},{transform:'none'}],390);
+      start=null;delta=null;
+
+    }
+    el.addEventListener('touchstart',e=>{
+      if(e.touches.length!==1){end();return}
+      start=e.touches[0];
+    },{passive:true});
+    el.addEventListener('touchmove',e=>{
+      if(!start)return;
+      const dx=e.touches[0].clientX-start.clientX,dy=e.touches[0].clientY-start.clientY;
+      if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){end();return}
+      if(Math.abs(dx)>8&&!reduced.matches){
+        delta='translateX('+Math.tanh(dx/165)*3+'%) scale(1.065)';
+        layer.style.transform=delta;
+      }
+    },{passive:true});
+    el.addEventListener('touchcancel',()=>end());
+    el.addEventListener('touchend',e=>{
+      if(!start)return;
+      const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+      end();
+      if(Math.abs(dx)>44&&Math.abs(dx)>1.5*Math.abs(dy))go(dx<0?1:-1);
+    },{passive:true});
+  }
   if(page==='index'){
-    const anchors={'#contacts':'contacts.html','#about':'about.html','#projects':'about.html#projects','#inquiry':'contacts.html#request'};
+    const anchors={'#contacts':'contacts.html','#about':'about.html','#projects':'works.html','#inquiry':'contacts.html#request'};
     if(anchors[location.hash])location.replace(anchors[location.hash]);
     const slides=all('.slide'), buttons=all('.choice'), panels=all('.slide-data');
-    let current=0, next=0, sequence=0;
-    async function show(n) {
+    const panorama=one('.panorama'), points=one('.points'), pins=all('.point'), info=one('#point-info');
+    const notes=[
+      [[.626,.16,'Холодильна установка','Підтримує температуру в дорозі.'],[.825,.44,'Ізотермічний кузов','Утеплені стінки й дах зберігають холод.']],
+      [[.49,.52,'Міське шасі','Компактне шасі вантажністю 3 т.'],[.805,.58,'Відкидні борти','Палети можна завантажити збоку.']],
+      [[.5,.51,'Isuzu NPR75','Для доставки меблів і техніки в закритому кузові.'],[.812,.39,'Панелі кузова','Композит з алюмінієвим обрамленням.']]
+    ];
+    let current=0,next=0,sequence=0,open=-1;
+    function closePoint(){
+      open=-1;
+      pins.forEach(b=>b.setAttribute('aria-expanded','false'));
+      info.hidden=true;
+    }
+    function place(){
+      const img=slides[current], w=panorama.clientWidth,h=panorama.clientHeight;
+      if(!img.naturalWidth||!w||!h)return;
+      const ratio=img.naturalWidth/img.naturalHeight;
+      const iw=Math.max(w,h*ratio),ih=iw/ratio;
+      const offset=(w-iw)*parseFloat(getComputedStyle(img).objectPosition)/100;
+      points.hidden=false;
+      pins.forEach((pin,j)=>{
+        const [x,y,title]=notes[current][j];
+        pin.style.left=Math.round(iw*x+offset)+'px';
+        pin.style.top=Math.round(ih*y+(h-ih)/2)+'px';
+        pin.setAttribute('aria-label',title);
+      });
+      if(open!==-1){
+        const pin=pins[open];
+        const iw=info.offsetWidth, ih=info.offsetHeight, x=pin.offsetLeft,y=pin.offsetTop;
+        // Test each side of the marker, including the neighbouring marker's touch area.
+        const options=[[x-iw/2,y+31],[x-iw/2,y-ih-31],[x+31,y-ih/2],[x-iw-31,y-ih/2]];
+        const near=pins[1-open];
+        options.push([near.offsetLeft-iw-27,y+29],[near.offsetLeft+27,y+29],
+          [x-iw-27,near.offsetTop+27],[x+27,near.offsetTop-ih-27],
+          [8,8],[w-iw-8,8],[8,h-ih-8],[w-iw-8,h-ih-8]);
+        const margin=w>760 ? Math.round(w*.42) : 7;
+        const choices=options.map(([l,t])=>[Math.round(Math.max(margin,Math.min(w-iw-7,l))),Math.round(Math.max(7,Math.min(h-ih-7,t)))]);
+        const clear=([l,t],b)=>b.offsetLeft+24<=l||b.offsetLeft-24>=l+iw||b.offsetTop+24<=t||b.offsetTop-24>=t+ih;
+        const [left,top]=choices.find(pos=>pins.every(b=>clear(pos,b))) || choices.find(pos=>clear(pos,pin)) || choices[0];
+        info.style.left=left+'px';
+        info.style.top=top+'px';
+      }
+    }
+    pins.forEach((b,j)=>b.onclick=()=>{
+      const toggle=open!==j;closePoint();
+      if(!toggle)return;
+      open=j;
+      b.setAttribute('aria-expanded','true');
+      const title=document.createElement('strong');
+      title.textContent=notes[current][j][2];
+      info.replaceChildren(title,notes[current][j][3]);
+      info.hidden=false;place();
+      animate(info,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],290);
+    });
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open!==-1){pins[open].focus({preventScroll:true});closePoint()}});
+    for(const evt of ['pointerdown','focusin'])document.addEventListener(evt,e=>{if(!e.target.closest('.points'))closePoint()});
+    if('ResizeObserver' in window)new ResizeObserver(place).observe(panorama);
+    window.addEventListener('resize',place);
+    slides[0].addEventListener('load',place);
+    place();
+    function intro(i){
+      all('h1, .variant, .facts > div',panels[i]).forEach((el,k)=>{
+        el.getAnimations().forEach(a=>a.cancel());
+        animate(el,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],465,k*52);
+      });
+      pins.forEach((b,j)=>animate(b.firstElementChild,[{transform:'scale(.35)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.68},{transform:'scale(1)'}],460,360+j*85));
+    }
+    intro(0);
+    async function show(n,dir=Math.sign(n-current)){
       next=(n+slides.length)%slides.length;
-      const i=next, id=++sequence;
-      if (i===current) return;
-      try { await slides[i].decode() } catch { if (!slides[i].naturalWidth) return }
-      if (id!==sequence) return;
-      current=i;
+      const i=next,id=++sequence;
+      if(i===current)return;
+      try{await slides[i].decode()}catch{if(!slides[i].naturalWidth)return}
+      if(id!==sequence)return;
+      const previous=current;
+      closePoint();current=i;
       select(buttons,panels,i);
       slides.forEach((slide,j)=>{
+        slide.getAnimations().forEach(a=>a.cancel());
         slide.classList.toggle('active',i===j);
+        slide.classList.toggle('outgoing',j===previous);
         slide.setAttribute('aria-hidden',String(i!==j));
       });
+      const transition=reveal(slides[i],dir);
+      if(transition)transition.onfinish=()=>slides[previous].classList.remove('outgoing');
+      else slides[previous].classList.remove('outgoing');
       one('#position').textContent=String(i+1).padStart(2,'0');
       one('.track i').style.transform='translateX('+100*i+'%)';
+      one('.choices').style.setProperty('--index',i);
+      place();intro(i);
     }
     buttons.forEach((b,i)=>b.onclick=()=>show(i));
-    all('[data-shift]').forEach(b=>b.onclick=()=>show(next+Number(b.dataset.shift)));
+    all('[data-shift]').forEach(b=>b.onclick=()=>show(next+Number(b.dataset.shift),Number(b.dataset.shift)));
     one('.showroom').addEventListener('keydown',e=>{
-      if (!['ArrowRight','ArrowLeft'].includes(e.key)) return;
+      if(!['ArrowRight','ArrowLeft'].includes(e.key))return;
       e.preventDefault();
-      const i=(next+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;
-      show(i);
-      if(e.target.closest('.choice'))buttons[i].focus({preventScroll:true});
+      const dir=e.key==='ArrowRight'?1:-1;
+      show(next+dir,dir);
+      if(e.target.closest('.choice'))buttons[next].focus({preventScroll:true});
     });
-    gesture(one('.scene'),delta=>show(next+delta));
+    drag(one('.scene'),one('.frames'),d=>show(next+d,d));
     setupTabs('[data-load]','.suggestion');
+  }
+  const viewer=one('.viewer');
+  if(viewer){
+    const angles=all('[data-angle]'),pics=all('.model-photo img');
+    const choose=i=>{
+      if(!pics[i].hidden)return;
+      select(angles,pics,i);
+      reveal(pics[i],i===1?1:-1);
+    };
+    angles.forEach((t,i)=>t.onclick=()=>choose(i));
+    gesture(one('.model-photo'),()=>choose(pics[0].hidden?0:1));
+  }
+  if('IntersectionObserver' in window && !reduced.matches){
+    const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+      if(!isIntersecting)return;
+      observer.unobserve(target);
+      if(target.getBoundingClientRect().top<30)return;
+      const group=target.matches('.jobs,.products')?all(':scope > :not([hidden])',target):[target];
+      group.forEach((el,i)=>animate(el,[{opacity:.36,transform:'translateY(18px)'},{opacity:1,transform:'none'}],560,i%3*75));
+    }),{rootMargin:'0px 0px -5% 0px'});
+    all('.jobs,.products,.work-copy,.finder,.chapter,.contact-band,.steps,.gallery,.case-photos,.showcase-photo').forEach(el=>observer.observe(el));
   }
   for (const el of all('[data-compare]')) {
     const range = one('input',el);
@@ -99,7 +234,7 @@
         try {await Promise.all(all('img',el).map(img=>img.decode()))} catch {return}
         if(played||reduced.matches)return;
         played=true;
-        move(76,1700,()=>move(44,1850));
+        move(79,1150,()=>move(44,1350));
       },{threshold:.6});
       observer.observe(el);
     }
@@ -121,8 +256,8 @@
     gesture(one('.step-photo',section),delta=>choose((pics.findIndex(img=>!img.hidden)+delta+pics.length)%pics.length));
   });
   setupTabs('[data-view]','.case-photos img');
-  if(page==='catalog'){
-    const cards=all('.product'), tabs=all('[data-filter]'), search=one('#search');
+  if(page==='catalog'||page==='works'){
+    const cards=all('[data-type]'), tabs=all('[data-filter]'), search=one('#search');
     const simplify = value => value.toLocaleLowerCase('uk').replace(/[^\p{L}\p{N}]/gu,'');
     const params=new URLSearchParams(location.search);
     let filter = tabs.some(t=>t.dataset.filter===params.get('type'))?params.get('type'):'all';
@@ -132,7 +267,7 @@
       const q=simplify(search.value);
       for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.filter===filter));
       cards.forEach(card=>{
-        const ok=(filter==='all'||filter===card.dataset.type)&&simplify(card.dataset.search).includes(q);
+        const ok=(filter==='all'||filter===card.dataset.type)&&search.value.trim().split(/\s+/).every(word=>simplify(card.dataset.search).includes(simplify(word)));
         card.hidden=!ok;
         if(ok)count++;
       });
