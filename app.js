@@ -147,7 +147,7 @@
     slides[0].addEventListener('load',place);
     place();
     function intro(i){
-      all('h1, .variant, .facts > div',panels[i]).forEach((el,k)=>{
+      all('.slide-h, .variant, .facts > div',panels[i]).forEach((el,k)=>{
         el.getAnimations().forEach(a=>a.cancel());
         animate(el,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],465,k*52);
       });

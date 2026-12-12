@@ -62,7 +62,7 @@ function workshopMenu(services,topics,albums,inquire){
   }).join('')}<div class="repair-rest" aria-hidden="true"><img loading="lazy" src="${albums[2].images[0]}" alt=""></div></section>`;
 }
 function stepper(images,title,href){
-  return `<div class="steps" aria-label="${title}"><div class="step-photo">${images.map(([file,label],i)=>`<img alt="${label}" loading="lazy" src="assets/images_${file}.jpg" ${i?'hidden':''}>`).join('')}
+  return `<div class="steps" aria-label="${title}"><div class="step-photo">${images.map(([file,label],i)=>`<img alt="${label}" loading="lazy" src="assets/images_${file}.webp" ${i?'hidden':''}>`).join('')}
    <div class="step-indicator">${images.map((_,i)=>`<i class="${i?'':'current'}"></i>`).join('')}</div></div>
    <div class="step-content"><h2>${title}</h2>${images.map(([file,label,copy],i)=>`<button type="button" class="step" aria-pressed="${!i}" data-step="${i}"><strong><b class="item-no">${pad(i+1)}</b>${label}</strong><span ${i?'hidden':''}>${copy}</span></button>`).join('')}
    <a href="${href}" class="link">${href.startsWith('work-')?'Переглянути проєкт':'Про кузовний ремонт'} ${arrow}</a></div></div>`;
