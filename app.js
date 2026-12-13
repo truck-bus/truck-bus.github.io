@@ -481,3 +481,6 @@
     };
   }
 })();
+
+// Друге фото картки (при наведенні) готуємо заздалегідь, щоб анімація не «вистрілювала» першого разу.
+addEventListener('load',()=>document.querySelectorAll('.product .alternate').forEach(i=>i.decode?.().catch(()=>{})));
