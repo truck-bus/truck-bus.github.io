@@ -4,6 +4,7 @@ const dir = fs.existsSync('dist/media/truck-bus.png') ? 'dist' : '.';
 const {albumData, makePages, picks, photo, topics, albums} = require('./stories.cjs');
 const pages = [];
 const {silhouette,reel,workshopMenu,stepper,arrow}=require('./interiors.cjs');
+const legal=require('./legal.cjs');
 const root = 'https://truck-bus.github.io/';
 const phone = '<a class="phone" href="tel:+380638363863">+38 (063) 836 38 63</a>';
 const email = '<a href="mailto:truck1bus@ukr.net">truck1bus@ukr.net</a>';
@@ -55,7 +56,7 @@ const header = page => `<a class="skip" href="#main">До змісту</a>
 <header><div class="wrap bar">${logo}<nav id="nav" aria-label="Головне меню">${links(page)}<a class="btn mobile-only" href="contacts.html#request">Залишити запит</a></nav>
 <div class="call"><a class="phone" href="tel:+380638363863" aria-label="Зателефонувати +38 (063) 836 38 63">${icon('phone')}<span>+38 (063) 836 38 63</span></a><a class="btn head-cta" href="contacts.html#request">Залишити запит</a><button id="menu" aria-label="Відкрити меню" aria-controls="nav" aria-expanded="false">${icon('menu')}${icon('close')}</button></div></div></header>`;
 const footer = `<footer><div class="wrap foot"><div>${logo}<p>Комерційні автомобілі<br>Черкаси, Україна</p></div><nav aria-label="Розділи">${links('')}</nav><div class="foot-contacts">${phone}${email}<a href="contacts.html">бульв. Шевченка, 242/1, офіс 704 Б</a><span class="foot-hours">${hours}</span>${chat('foot-messengers')}</div></div>
-<div class="wrap legal"><span>© ${new Date().getFullYear()} Трак-Бас</span><a href="partners.html">Співпраця</a><a href="#main">Нагору ↑</a></div></footer>
+<div class="wrap legal"><span>© ${new Date().getFullYear()} Трак-Бас</span><a href="partners.html">Співпраця</a><a href="privacy.html">Політика конфіденційності</a><a href="terms.html">Умови використання</a><a href="#main">Нагору ↑</a></div></footer>
 <div class="call-dock"><a class="call-float" href="tel:+380638363863" aria-label="Зателефонувати +38 (063) 836 38 63">${icon('phone')}<span>Зателефонувати</span></a>${chat('dock-messengers')}</div>
 <script src="app.js" defer></script>`;
 const lead = (title,copy) => `<div class="wrap intro"><h1>${title}</h1><p>${copy}</p></div>`;
@@ -169,7 +170,9 @@ page('contacts','Контакти Трак-Бас | Черкаси','Телеф�
 <label>Тема<input name="subject" required maxlength="200" value="Підбір автомобіля" list="topics"></label>
 <datalist id="topics"><option>Підбір автомобіля</option><option>Виготовлення кузова</option><option>Ремонт автобуса</option><option>Переобладнання</option><option>Співпраця</option></datalist>
 <label>Подробиці<textarea name="message" rows="3" maxlength="900" placeholder="Що плануєте перевозити або які роботи потрібні?"></textarea></label>
-<div class="actions"><button class="btn" type="submit">Підготувати лист</button><button class="link" id="copy" type="button">Скопіювати запит</button></div><p class="note" role="status" id="form-status">Лист відкриється у вашій пошті. Надішліть його, щоб менеджер отримав запит.</p><p class="note privacy">Ім’я та телефон використовуємо лише для відповіді на ваш запит і не передаємо стороннім.</p><div class="form-messengers"><span>Зручніше написати?</span>${chat()}</div></form></section>`);
+<div class="actions"><button class="btn" type="submit">Підготувати лист</button><button class="link" id="copy" type="button">Скопіювати запит</button></div><p class="note" role="status" id="form-status">Лист відкриється у вашій пошті. Надішліть його, щоб менеджер отримав запит.</p><p class="note privacy">Ім’я та телефон використовуємо лише для відповіді на ваш запит. Детальніше — у <a href="privacy.html">Політиці конфіденційності</a>.</p><div class="form-messengers"><span>Зручніше написати?</span>${chat()}</div></form></section>`);
+page('privacy','Політика конфіденційності | Трак-Бас','Які дані отримує сайт Трак-Бас, як вони використовуються та захищаються.',`<article class="wrap section legal-page">${legal.privacy}</article>`,'');
+page('terms','Умови використання сайту | Трак-Бас','Умови використання сайту Трак-Бас.',`<article class="wrap section legal-page">${legal.terms}</article>`,'');
 page('404','Сторінку не знайдено | Трак-Бас','Повернутися до каталогу автомобілів.',`<div class="wrap section empty lost"><img src="media/nmr-side.webp" alt=""><p class="kicker">404</p><h1>Сторінку не знайдено</h1><a class="btn" href="catalog.html">Відкрити каталог</a></div>`);
 fs.writeFileSync(dir+'/.nojekyll','');
 // Проєкт № 48 об’єднано з № 63: старе посилання веде на нову сторінку.
