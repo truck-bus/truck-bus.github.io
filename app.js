@@ -4,6 +4,17 @@
   const all = (s, root = document) => Array.from(root.querySelectorAll(s));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const page = document.body.dataset.page;
+
+  const dock=one('.call-dock');
+  if(dock){
+    let last=scrollY;
+    addEventListener('scroll',()=>{
+      const y=Math.max(scrollY,0);
+      if(Math.abs(y-last)<12&&y>12)return;
+      dock.classList.toggle('tucked',y>12&&y>last);
+      last=y;
+    },{passive:true});
+  }
   const menu = one('#menu'), nav = one('#nav');
   function toggleMenu(open) {
     menu.setAttribute('aria-expanded', String(open));
@@ -62,8 +73,8 @@
     let start,delta;
     function end() {
       if(!start)return;
-      layer.style.transform='';
-      if(delta)animate(layer,[{transform:delta},{transform:'none'}],390);
+      for(const node of [layer,one('.points')]){node.style.transform='';
+      if(delta)animate(node,[{transform:delta},{transform:'none'}],390);}
       start=null;delta=null;
 
     }
@@ -77,7 +88,7 @@
       if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){end();return}
       if(Math.abs(dx)>8&&!reduced.matches){
         delta='translateX('+Math.tanh(dx/165)*3+'%) scale(1.065)';
-        layer.style.transform=delta;
+        layer.style.transform=one('.points').style.transform=delta;
       }
     },{passive:true});
     el.addEventListener('touchcancel',()=>end());
@@ -156,7 +167,7 @@
         el.getAnimations().forEach(a=>a.cancel());
         animate(el,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],465,k*52);
       });
-      pins.forEach((b,j)=>animate(b.firstElementChild,[{transform:'scale(.35)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.68},{transform:'scale(1)'}],460,360+j*85));
+      pins.forEach(b=>{b.getAnimations().forEach(a=>a.cancel());animate(b,[{opacity:0},{opacity:1}],180,i===0&&sequence===0?0:680)});
     }
     intro(0);
     async function show(n,dir=Math.sign(n-current)){
@@ -435,9 +446,17 @@
         layouts.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.layout===layout)));
       }
       const q=simplify(search.value);
+      let weight;
+      const raw=search.value.toLowerCase();
+      const rest=page!=='catalog'?raw:raw.replace(/(?:^|\s)(?:(від|от|до|>=|<=)\s*)?(\d{1,3}\s\d{3}|\d+(?:[.,]\d+)?)\s*(кг|kg|тонн(?:а|и)?|т|t)(?=\s|$)/u,(_,op,num,unit)=>{
+        const kg=Math.round(Number(num.replace(/\s/g,'').replace(',','.'))*(unit.endsWith('г')||unit==='kg'?1:1000));
+        weight=n=>op==='до'||op==='<='?n<=kg:n>=kg;
+        return ' ';
+      });
+      const words=rest.trim().split(/\s+/).map(simplify);
       for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.filter===filter));
       cards.forEach(card=>{
-        const ok=(filter==='all'||filter===card.dataset.type)&&search.value.trim().split(/\s+/).every(word=>simplify(card.dataset.search).includes(simplify(word)));
+        const ok=(filter==='all'||filter===card.dataset.type)&&(!weight||weight(Number(card.dataset.kg)))&&words.every(word=>simplify(card.dataset.search).includes(word));
         card.hidden=!ok;
         if(ok){if(motion&&card.getBoundingClientRect().top<innerHeight)fadeUp(card,Math.min(count*42,135));count++}
       });
@@ -459,6 +478,16 @@
     const form=one('#request'), field=form.elements, status=one('#form-status');
     const subject=new URLSearchParams(location.search).get('subject');
     if(subject?.trim())field.subject.value=subject.trim().slice(0,200);
+    const guide=()=>{
+      const topic=field.subject.value;
+      field.message.placeholder=/ремонт|відновл|переоблад|сервіс/i.test(topic)
+        ?'Марка, модель, рік випуску. Що пошкоджено або що хочете змінити? Фото можна додати до листа у вашій пошті.'
+        :/співпрац/i.test(topic)?'Назва компанії, регіон і напрям співпраці.'
+        :/рефриж|ізотерм/i.test(topic)?'Який вантаж, вага партії, температура, кількість палет та тривалість рейсу?'
+        :'Що перевозите? Вкажіть вагу, габарити або кількість палет, спосіб завантаження та бажаний строк.';
+    };
+    guide();
+    field.subject.addEventListener('input',guide);
     function validate(){
       const number=field.phone.value;
       field.phone.setCustomValidity(/^\+?[\d ()-]+$/.test(number)&&/^\d{9,15}$/.test(number.replace(/\D/g,''))?'':'Вкажіть телефон з кодом міста або оператора (9–15 цифр).');

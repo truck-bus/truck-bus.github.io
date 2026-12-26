@@ -600,3 +600,44 @@ footer nav a,.legal a,.foot-contacts a{display:inline-flex;align-items:center;mi
 
 /* Юридичні сторінки */
 .legal-page{max-width:820px}.legal-page h1{font-size:clamp(2rem,4vw,3rem);margin-bottom:.4em}.legal-date{color:var(--muted,#667);font-size:.875rem;margin-bottom:2rem}.legal-page h2{font-size:1.3rem;margin:2rem 0 .7rem}.legal-page p,.legal-page li{line-height:1.7;margin-bottom:.75rem}.legal-page ul{padding-left:1.3rem}.legal-page a,.privacy a{text-decoration:underline;text-underline-offset:3px}
+/* Keep both strokes centred throughout rotation and on odd pixel sizes. */
+.point span{position:relative;display:block;transform-origin:center}
+.point span:before,.point span:after{inset:0;margin:auto}
+.point span:after{width:2px;height:12px;transform:none}
+.spec-compare{border-top:1px solid var(--line)}
+.compare-link{display:inline-block;margin:0 0 24px}
+.specsheet .compare-link{margin-top:18px}
+.spec-compare table{table-layout:fixed;border-collapse:collapse;width:100%;margin:26px 0}
+.spec-compare thead a{display:block;color:var(--wine);font-size:clamp(1rem,2vw,1.65rem);padding-bottom:18px}
+.spec-compare img{width:100%;height:clamp(62px,12vw,160px);object-fit:contain;transition:transform .4s var(--ease)}
+.spec-compare a:hover img{transform:translateY(-4px)}
+.spec-compare tbody th{background:var(--milk);font-size:.88rem;color:var(--text);padding:8px;font-weight:500}
+.spec-compare td,.spec-compare th{text-align:center}
+.spec-compare td{padding:16px 6px;font-weight:600;line-height:1.45;vertical-align:top;overflow-wrap:anywhere}
+.spec-compare td+td{border-left:1px solid var(--line)}
+.spec-compare p:not(.kicker){max-width:740px;line-height:1.6;margin-bottom:24px;color:var(--text)}
+.route-list{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;margin:38px 0 0;padding:0;counter-reset:phase;list-style:none}
+.route-list li{border-top:1px solid #801e3a55;padding-top:16px;line-height:1.6;color:var(--text)}
+.route-list li:before{counter-increment:phase;content:counter(phase,decimal-leading-zero);font:italic 2rem var(--serif);color:var(--wine)}
+.route-list strong{display:block;margin:12px 0 5px;color:var(--ink);font-size:1.24rem}
+.call-dock{transition:transform .25s ease,opacity .2s}
+.call-dock.tucked:not(:focus-within),body:has(dialog[open],#menu[aria-expanded=true]) .call-dock{transform:translateY(160%);opacity:0;pointer-events:none}
+.call-dock .call-float,.call-dock .msg-link{min-height:46px}
+.call-dock .msg-link{width:46px}
+@media(max-width:760px){
+ .point span:after{height:10px}
+ .spec-compare{padding-top:16px}
+ .spec-compare tbody tr:last-child td{font-size:.8rem}
+ .route-list{grid-template-columns:1fr;gap:22px}
+ .route-list li{padding-left:48px;position:relative}
+ .route-list li:before{position:absolute;left:0}
+ .route-list strong{margin-top:0}
+ .spec-compare td{font-size:clamp(.8rem,3.45vw,1rem);padding:12px 2px;hyphens:auto}
+ .spec-compare thead a{font-size:clamp(.8rem,3.65vw,1rem)}
+}
+@media(prefers-reduced-motion:reduce){.call-dock,.spec-compare img{transition:none}}
+.buyer-help details{padding:20px 0;border-bottom:1px solid var(--line)}
+.buyer-help summary{display:block;cursor:pointer;position:relative;padding-right:36px;line-height:1.4;font-weight:600;font-size:clamp(1rem,1.5vw,1.35rem)}
+.buyer-help summary:after{position:absolute;right:4px;top:0}
+.buyer-help details[open] summary:after{content:"−"}
+.buyer-help p{max-width:760px;color:var(--text);margin:14px 0;line-height:1.65}
