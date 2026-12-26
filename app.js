@@ -21,6 +21,7 @@
     menu.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
     nav.classList.toggle('open', open);
   }
+  matchMedia('(max-width:1030px)').addEventListener('change',()=>toggleMenu(false));
   menu.onclick = e => {
     const open = !nav.classList.contains('open');
     toggleMenu(open);
@@ -446,17 +447,22 @@
         layouts.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.layout===layout)));
       }
       const q=simplify(search.value);
-      let weight;
+      const weights=[];
       const raw=search.value.toLowerCase();
-      const rest=page!=='catalog'?raw:raw.replace(/(?:^|\s)(?:(від|от|до|>=|<=)\s*)?(\d{1,3}\s\d{3}|\d+(?:[.,]\d+)?)\s*(кг|kg|тонн(?:а|и)?|т|t)(?=\s|$)/u,(_,op,num,unit)=>{
-        const kg=Math.round(Number(num.replace(/\s/g,'').replace(',','.'))*(unit.endsWith('г')||unit==='kg'?1:1000));
-        weight=n=>op==='до'||op==='<='?n<=kg:n>=kg;
-        return ' ';
-      });
+      // Expand shorthand before parsing each bound, including mixed kilograms and tonnes.
+      const rest=page!=='catalog'?raw:raw
+        .replace(/(\d)\s+(?=\d{3}\s*(?:кг|kg))/gu,'$1')
+        .replace(/(\d\s*(?:кг|kg|тонн(?:а|и)?|т|t)?)\s*[-–—]\s*(?=\d)/gu,'$1 до ')
+        .replace(/(\d+(?:[.,]\d+)?)\s+до\s+(\d+(?:[.,]\d+)?)\s*(кг|kg|тонн(?:а|и)?|т|t)(?=\s|$)/gu,'$1 $3 до $2 $3')
+        .replace(/(?:^|\s)(?:(від|от|до|>=|<=|≥|≤)\s*)?(\d+(?:[.,]\d+)?)\s*(кг|kg|тонн(?:а|и)?|т|t)(?=\s|$)/gu,(_,op,num,unit)=>{
+          const kg=Math.round(Number(num.replace(',','.'))*(unit==='кг'||unit==='kg'?1:1000));
+          weights.push(['до','<=','≤'].includes(op)?n=>n<=kg:n=>n>=kg);
+          return ' ';
+        });
       const words=rest.trim().split(/\s+/).map(simplify);
       for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.filter===filter));
       cards.forEach(card=>{
-        const ok=(filter==='all'||filter===card.dataset.type)&&(!weight||weight(Number(card.dataset.kg)))&&words.every(word=>simplify(card.dataset.search).includes(word));
+        const ok=(filter==='all'||filter===card.dataset.type)&&weights.every(test=>test(Number(card.dataset.kg)))&&words.every(word=>simplify(card.dataset.search).includes(word));
         card.hidden=!ok;
         if(ok){if(motion&&card.getBoundingClientRect().top<innerHeight)fadeUp(card,Math.min(count*42,135));count++}
       });

@@ -469,7 +469,7 @@ header nav a:not(.btn){white-space:nowrap}
   .legal span{width:auto}
   .legal{font-size:.8rem}
 }
-@media(max-width:360px){#point-info{width:56vw;padding:8px 10px;font-size:.78rem}.angles button{padding-inline:10px}.legal a:last-child{display:none}}
+@media(max-width:360px){#point-info{width:56vw;padding:8px 10px;font-size:.78rem}.angles button{padding-inline:10px}}
 /* Project index and illustrated service pages */
 .jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(38px,4.4vw,80px) clamp(20px,2.1vw,36px)}
 .job{display:block;min-width:0}
