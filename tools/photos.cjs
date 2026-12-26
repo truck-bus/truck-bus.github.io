@@ -1,5 +1,45 @@
 // Paths on disk. Escape each segment once when building a page.
 module.exports = {
+  71: [
+    "assets/portfolio/dexen-0.webp",
+    "assets/portfolio/dexen-1.webp",
+    "assets/portfolio/dexen-2.webp",
+    "assets/portfolio/dexen-3.webp",
+    "assets/portfolio/dexen-4.webp",
+    "assets/portfolio/dexen-5.webp"
+  ],
+  70: [
+    "assets/portfolio/nps75-0.webp",
+    "assets/portfolio/nps75-1.webp",
+    "assets/portfolio/nps75-2.webp",
+    "assets/portfolio/nps75-3.webp",
+    "assets/portfolio/nps75-4.webp",
+    "assets/portfolio/nps75-5.webp"
+  ],
+  69: [
+    "assets/portfolio/ex8-0.webp",
+    "assets/portfolio/ex8-1.webp",
+    "assets/portfolio/ex8-2.webp",
+    "assets/portfolio/ex8-3.webp",
+    "assets/portfolio/ex8-4.webp",
+    "assets/portfolio/ex8-5.webp"
+  ],
+  68: [
+    "assets/portfolio/curtain-0.webp",
+    "assets/portfolio/curtain-1.webp",
+    "assets/portfolio/curtain-2.webp",
+    "assets/portfolio/curtain-3.webp",
+    "assets/portfolio/curtain-4.webp",
+    "assets/portfolio/curtain-5.webp"
+  ],
+  67: [
+    "assets/portfolio/ex10-0.webp",
+    "assets/portfolio/ex10-1.webp",
+    "assets/portfolio/ex10-2.webp",
+    "assets/portfolio/ex10-3.webp",
+    "assets/portfolio/ex10-4.webp",
+    "assets/portfolio/ex10-5.webp"
+  ],
   "2": [
     "assets/images_remont_kuzova_new_remont_etalon4.webp",
     "assets/images_remont_kuzova_new_remont_kuzova_salon.webp",

@@ -37,13 +37,13 @@ function reel(albums,id,cover=0,compact=false) {
 }
 function spotlight(projects,albums){
   const picks=[
-    [57,0,2,4,'Композитні панелі, світлодіодне освітлення й кріплення для вантажу.'],
-    [51,0,4,7,'Два кольори кузова, оновлені панелі й сходинки біля входу.'],
-    [55,0,2,4,'Відкидні борти для бічного завантаження меблів і будматеріалів.']
+    [70,0,1,2,'Повний привод, зсувний дах і бічна штора для завантаження палет.'],
+    [71,0,5,1,'Холодильна установка над кабіною та гідроборт для доставки без рампи.'],
+    [67,0,1,2,'Заднє розвантаження й сітчасті надставки над бортами.']
   ];
   return `<section class="spotlight" aria-label="Вибрані роботи" aria-roledescription="карусель"><div class="wrap spot-grid">
     <h1>Наші <em>роботи</em></h1>
-    <div class="spot-film">${picks.map(([id,a,b,c],i)=>`<div class="spot-frames" ${i?'hidden':''}>${[a,b,c].map((n,j)=>`<button type="button" data-album="${id}" data-photo="${n}" aria-label="${projects[id].title}, фото ${n+1}"><img ${i?'loading="lazy"':j?'':'fetchpriority="high"'} src="${albums[id].images[n]}" alt="${j?'':projects[id].title}"></button>`).join('')}</div>`).join('')}</div>
+    <div class="spot-film">${picks.map(([id,a,b,c],i)=>`<div class="spot-frames" ${i?'hidden':''}>${[a,b,c].map((n,j)=>`<button type="button" data-album="${id}" data-photo="${n}" aria-label="${projects[id].title}, фото ${n+1}"><img ${i?'loading="lazy"':j?'':'fetchpriority="high"'} src="${albums[id].images[n].replace('assets/portfolio/','assets/portfolio/preview/')}" alt="${j?'':projects[id].title}"></button>`).join('')}</div>`).join('')}</div>
     <div class="spot-articles" aria-live="polite" aria-atomic="true">${picks.map(([id,,,,copy],i)=>`<div class="spot-story" ${i?'hidden':''}>
       <h2><a href="work-${id}.html"><span>${projects[id].title}</span> ${arrow}</a></h2><p>${copy}</p></div>`).join('')}</div>
     <div class="spot-controls">${control('feature','Попередній проєкт','prev')}${control('feature','Наступний проєкт','next')}

@@ -10,9 +10,9 @@ const projects = require('./projects.cjs');
 const refs=new Set(), photos=new Set(), used=new Set(), linkMap = new Map();
 const redirects=new Set(['work-48.html']);
 const pages=[...files].filter(file=>file.endsWith('.html')&&!file.includes('/')&&!redirects.has(file));
-assert.equal(Object.keys(projects).length,20);
+assert.equal(Object.keys(projects).length,25);
 assert.equal(Object.keys(topics).length,13);
-assert.equal(pages.length,46);
+assert.equal(pages.length,51);
 const ids=new Map();
 for (const page of pages){
   const html=read(page);
